@@ -1,0 +1,715 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-31T00:55:16.794931+00:00",
+  "checklistSections": [
+    {
+      "id": "bugs",
+      "title": "A. Bugs a Arreglar (#bugs-a-arreglar)",
+      "pill": "Crítico",
+      "pillClass": "crimson",
+      "items": [
+        {
+          "id": "bug_makima",
+          "text": "Makima inmortal",
+          "sub": "Revisar condición de inmortalidad/regeneración en combate",
+          "done": false
+        },
+        {
+          "id": "bug_gojo_hsphere",
+          "text": "Doble Vacío Infinito (hsphere)",
+          "sub": "Si se activan dos Vacíos Infinitos a la vez, una de las esferas no se borra",
+          "done": false
+        },
+        {
+          "id": "bug_helmet_fp",
+          "text": "Casco visible en primera persona",
+          "sub": "Ocultar el render del casco en 1ra persona",
+          "done": false
+        },
+        {
+          "id": "bug_odm_f5",
+          "text": "Crosshair ODM en F5",
+          "sub": "Mejorar raycast/detección del punto exacto al apuntar en tercera persona",
+          "done": false
+        },
+        {
+          "id": "bug_abyss_y0",
+          "text": "Anomalía capa Y=0 en Made in Abyss",
+          "sub": "Corregir comportamiento visual/físico al cruzar Y=0",
+          "done": false
+        },
+        {
+          "id": "bug_f5_roof",
+          "text": "Cámara F5 contra techos",
+          "sub": "Evitar clipping/mal posicionamiento de cámara bajo techos",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_extract",
+          "text": "JinWoo: sombras extraídas no van al ejército",
+          "sub": "Verificar guardado en ShadowArmyData al extraer",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_ff",
+          "text": "JinWoo: sombras pegan al propio dueño",
+          "sub": "Corregir friendly fire de invocaciones hacia el invocador",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_ui",
+          "text": "JinWoo: invocar sombra específica desde pestaña",
+          "sub": "Permitir invocar una puntual desde UI, manteniendo la habilidad grupal",
+          "done": false
+        },
+        {
+          "id": "bug_pacto_hearts",
+          "text": "Pergamino Pacto limita a 5 corazones fijos",
+          "sub": "Debe reducir exactamente el 50% de la vida máxima, no fijar 5 corazones",
+          "done": false
+        },
+        {
+          "id": "bug_f1_body_hand",
+          "text": "F1 muestra cuerpo / mano invisible",
+          "sub": "En F1 sigue viéndose el personaje y a veces nunca se ve la mano",
+          "done": false
+        },
+        {
+          "id": "bug_gojo_frames",
+          "text": "Frames acumulados en Gojo (Azul/Rojo/Púrpura)",
+          "sub": "Los efectos quedan cargados demasiado tiempo y se superponen",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "chars",
+      "title": "B. Personajes Nuevos y Reworks (#ideas-de-personajes)",
+      "pill": "Personajes",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "char_base_reworks",
+          "text": "Base implementada: Kaneki, Reiner, Arthur, Meruem, Reinhard (44 bendiciones), Edward, Levi, Deku",
+          "sub": "Ya existen en poderes/; falta balanceo y pulido fino",
+          "done": true
+        },
+        {
+          "id": "char_naoya",
+          "text": "Nuevo personaje: Naoya Zenin (pedido por Kashi)",
+          "sub": "Incluye Ulti: Proyección",
+          "done": false
+        },
+        {
+          "id": "char_db",
+          "text": "Evaluar inclusión de Goku, Vegeta y Freezer",
+          "sub": "Según confirmación final de participantes",
+          "done": false
+        },
+        {
+          "id": "char_naruto_wall",
+          "text": "Naruto Rework: Pasivas de correr brazos atrás (+150%) y correr por paredes",
+          "sub": "Auto-step de bloques incluido",
+          "done": false
+        },
+        {
+          "id": "char_naruto_rasengan",
+          "text": "Naruto Rework: Rasengan con dash aéreo (3 cargas) y anulación de caída",
+          "sub": "Clic izq directo o embestida con clic der",
+          "done": false
+        },
+        {
+          "id": "char_naruto_sexy",
+          "text": "Naruto Rework: Jutsu Sexy / Jutsu Harem",
+          "sub": "Inmoviliza 10–20 bloques con ventana vulnerable de 5s",
+          "done": false
+        },
+        {
+          "id": "char_naruto_clones",
+          "text": "Naruto Rework: Clones de sombra avanzados",
+          "sub": "1–2 clones con ítem en mano, Giant Rasengan (1 clon) y Barrage (10 clones)",
+          "done": false
+        },
+        {
+          "id": "char_naruto_ultis",
+          "text": "Naruto Rework: ULTI con 3 transformaciones (Kyubi, Sabio, Kurama)",
+          "sub": "Incluye Kata de los sapos, Rasenshuriken teledirigido y Detección sensorial",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_combat",
+          "text": "Ichigo Rework: Modo combate entrega Zangetsu Shikai y bloquea hotbar",
+          "sub": "Requiere espacio libre en hotbar",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_train",
+          "text": "Ichigo Rework: Entrenamiento en ciudad horizontal vs White Ichigo / Tensa Zangetsu",
+          "sub": "Desbloquea Máscara Hollow y ULTI Mugetsu",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_bankai",
+          "text": "Ichigo Rework: Bankai con Cargar Reiatsu, Shunpo y Getsuga Tensho (30b)",
+          "sub": "Sub-habilidades ramificadas",
+          "done": false
+        },
+        {
+          "id": "char_luffy_hands",
+          "text": "Luffy Rework: Manos ambidiestras con enganche a bloques tipo ODM",
+          "sub": "15 bloques, 1s de viaje, cancelar impulso con Shift",
+          "done": false
+        },
+        {
+          "id": "char_kazuya_alien",
+          "text": "Ajustes Kazuya Alien: sin inventario propio, NPC copia equipo e Infinito afecta al Alien",
+          "sub": "3 ajustes puntuales en KazuyaNpcEntity / Modo Alien",
+          "done": false
+        },
+        {
+          "id": "char_titan_limbs",
+          "text": "Titanes (Reiner/Eren): verificar agarre shifteando (5s → 25b) y endurecimiento de Eren",
+          "sub": "ArmoredSectionManager y TitanLimbHudOverlay ya están en el código",
+          "done": false
+        },
+        {
+          "id": "char_impact_frames",
+          "text": "Extender Impact Frames al blandir espadas clave",
+          "sub": "Ya implementado en DragonSwordReidItem",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "title": "C. Dimensiones, Biomas y Estructuras",
+      "pill": "Mundo",
+      "pillClass": "cyan",
+      "items": [
+        {
+          "id": "world_hueco_prog",
+          "text": "Hueco Mundo: progresión Reishi → Cuarzo Hueco → Menosita → Zanpakutos",
+          "sub": "Implementado con HollowEmergenceSystem y BleachBlocks/Items",
+          "done": true
+        },
+        {
+          "id": "world_hueco_sand",
+          "text": "Hueco Mundo: hacer la arena más blanca visualmente",
+          "sub": "Ajuste de textura/paleta de hueco_mundo",
+          "done": false
+        },
+        {
+          "id": "world_namek_ship",
+          "text": "Namek: Nave de Katatz / Capsule Corp para viajar a la dimensión",
+          "sub": "Método oficial de acceso en survival",
+          "done": false
+        },
+        {
+          "id": "world_namek_fluid",
+          "text": "Namek: Líquido verde propio (cubo recogible + x2 velocidad de nado)",
+          "sub": "Reemplazar agua vanilla en Namek",
+          "done": false
+        },
+        {
+          "id": "world_namek_ore",
+          "text": "Namek: Mineral Namekita y Namekita cruda que quema en la mano",
+          "sub": "Texturas ya compartidas en #arte",
+          "done": false
+        },
+        {
+          "id": "world_demon_cont",
+          "text": "Bioma Continente Demoníaco (Mushoku Tensei)",
+          "sub": "Desierto naranja + tormentas de arena + fósiles + Villa Migurd + Bosque Petrificado",
+          "done": false
+        },
+        {
+          "id": "world_drum_aot",
+          "text": "Biomas Isla de Drum (One Piece) y Bosque de Árboles Gigantes (AoT)",
+          "sub": "Nuevos biomas propuestos en #ideas-de-biomas",
+          "done": false
+        },
+        {
+          "id": "world_top_dim",
+          "text": "Dimensión Torneo del Poder (tipo End)",
+          "sub": "Arena de evento multiversal",
+          "done": false
+        },
+        {
+          "id": "world_lobby",
+          "text": "Construir Lobby principal del servidor",
+          "sub": "Incluye zona para las 7 Súper Esferas",
+          "done": false
+        },
+        {
+          "id": "world_structures_20",
+          "text": "+20 Estructuras en el mundo (Casa Rudeus, Gremio Aventureros, Villas Sangre, Misiones)",
+          "sub": "Actualmente solo hay árboles y casa de Namek",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "mechanics",
+      "title": "D. Ítems, Bloques y Mecánicas",
+      "pill": "Sistemas",
+      "pillClass": "amber",
+      "items": [
+        {
+          "id": "mech_minerals_15",
+          "text": "Base de 15 minerales funcionales sin textura (mineral_01..15)",
+          "sub": "Menas, bloques, loot Fortune/Silk Touch, recetas, tags y worldgen listos",
+          "done": true
+        },
+        {
+          "id": "mech_stand_arrow",
+          "text": "Flecha de Stand (~10 Stands aleatorios con energía propia)",
+          "sub": "Nuevo sistema de poder con cooldown",
+          "done": false
+        },
+        {
+          "id": "mech_keepinv",
+          "text": "KeepInventory selectivo mejorable + cofre/caja de muerte PvP",
+          "sub": "Ítem/encantamiento por tiers para conservar objetos puntuales",
+          "done": false
+        },
+        {
+          "id": "mech_ulti_unlock",
+          "text": "Sistema de Ultis con ítem consumible y activación segura",
+          "sub": "Evitar activar la Ulti por accidente",
+          "done": false
+        },
+        {
+          "id": "mech_dragonballs",
+          "text": "Esferas y Súper Esferas del Dragón + sistema de deseos",
+          "sub": "7 Súper Esferas en misiones + deseos normales / revivir",
+          "done": false
+        },
+        {
+          "id": "mech_char_weapons",
+          "text": "Bonus de arma propia por personaje (Levi, Zenitsu, Escanor, Meliodas, etc.)",
+          "sub": "Zangetsu ya tiene resonancia con Ichigo; falta el resto",
+          "done": false
+        },
+        {
+          "id": "mech_backpack",
+          "text": "Mochila dimensional (inventario portátil isekai)",
+          "sub": "Propuesto en #ideas-de-items",
+          "done": false
+        },
+        {
+          "id": "mech_steel_shield",
+          "text": "Escudo de Acero irrompible por hachas inferiores al tier Acero",
+          "sub": "Verificar lógica en SteelShieldItem",
+          "done": false
+        },
+        {
+          "id": "mech_shark_rework",
+          "text": "Pergamino Piel de Tiburón: invisibilidad/intangibilidad parcial en agua estilo Beam",
+          "sub": "Partículas al moverse, +50% respiración y botón toggle",
+          "done": false
+        },
+        {
+          "id": "mech_dyn_light",
+          "text": "Ítem de Luz Dinámica desactivable en slot de accesorio",
+          "sub": "Iluminación portátil alrededor del jugador",
+          "done": false
+        },
+        {
+          "id": "mech_minor_recipes",
+          "text": "Renombrar Flujo→Flow, rework recetas de pergaminos y recetas herrería 11 Nichirin",
+          "sub": "Base + tinte + mejora de maná en Mesa de Herrería",
+          "done": false
+        },
+        {
+          "id": "mech_absorcion_oricalco",
+          "text": "Revisar mecánica de Piedra de Absorción y evaluar Oricalco (Saint Seiya)",
+          "sub": "piedra_absorcion existe como ítem; Oricalco falta",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "mobs_npcs",
+      "title": "E. Mobs, Bosses y NPCs",
+      "pill": "Entidades",
+      "pillClass": "emerald",
+      "items": [
+        {
+          "id": "mob_existing",
+          "text": "Mobs base: Gran Conejo, Culto de la Bruja, Shaula, Beru, Muzan, +300 entidades",
+          "sub": "Registrados en ModEntities / Rezero / Kimetsu / OP / AoT / JJK",
+          "done": true
+        },
+        {
+          "id": "mob_espadas",
+          "text": "Bosses Espadas N4–N10 (Misión Las Noches - Bleach)",
+          "sub": "Fases, Ceros, clones, control mental, Pantera, Lanza del Relámpago",
+          "done": false
+        },
+        {
+          "id": "mob_opm_bosses",
+          "text": "Bosses Orochi y Black Sperm (multiplicable al morir) — OPM",
+          "sub": "Misión Asociación de Monstruos",
+          "done": false
+        },
+        {
+          "id": "mob_event_bosses",
+          "text": "Bosses Kenjaku (Shibuya), Demonio Oscuridad (Infierno), Femto (Eclipse) y Boss de Maná",
+          "sub": "Jefes finales de sus respectivas misiones/biomas",
+          "done": false
+        },
+        {
+          "id": "npc_senkuu",
+          "text": "NPC Senkuu (progresión diaria con diálogo1 / diálogo2 y libro de recetas)",
+          "sub": "Desbloqueo colaborativo de recetas en el servidor",
+          "done": false
+        },
+        {
+          "id": "npc_lore_others",
+          "text": "NPCs Aldeano-kun, Bocchi (caja de mango easter egg) y Doraemon",
+          "sub": "Worldbuilding y easter eggs en la aldea/lobby",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "ui_art",
+      "title": "F. UI, Arte y Logros",
+      "pill": "Visual",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "ui_sf_hud",
+          "text": "HUD de Combate estilo Street Fighter (2 barras enfrentadas con cara de jugador)",
+          "sub": "Visible en esquinas superiores para arenas y espectadores",
+          "done": false
+        },
+        {
+          "id": "ui_sprites_11",
+          "text": "11 Sprites faltantes de habilidades (Explosión, Salto, Correr, Patada, Esquive, TP, etc.)",
+          "sub": "Completar set junto a los 15 sprites ya enviados",
+          "done": false
+        },
+        {
+          "id": "ui_minerals_png",
+          "text": "Texturas PNG para los 15 minerales nuevos (mineral_01..15)",
+          "sub": "Mena, bloque e ítem (actualmente sin textura por diseño)",
+          "done": false
+        },
+        {
+          "id": "ui_waiting_bg",
+          "text": "Pantalla de espera waiting_background.png (1920x1080) y openings",
+          "sub": "Sistema de video/GIF ya funciona en cliente",
+          "done": false
+        },
+        {
+          "id": "ui_f5_cinematic",
+          "text": "Cinemática automática en tercera persona (F5) al transformarse",
+          "sub": "Centrado en el jugador durante la transformación",
+          "done": false
+        },
+        {
+          "id": "ui_tutorials_mc",
+          "text": "Pestaña de Tutoriales en Guía Craft y rediseño general de UI de Minecraft",
+          "sub": "Mejorar menús generales del cliente",
+          "done": false
+        },
+        {
+          "id": "adv_forma_verdadera",
+          "text": "Logro 'Forma verdadera': comer los 20 dedos de Sukuna",
+          "sub": "Propuesto en #idead-de-logros",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Fase 1: Creación",
+      "period": "Julio – Septiembre",
+      "pill": "En progreso",
+      "pillClass": "amber",
+      "items": [
+        {
+          "id": "p1_sells",
+          "text": "+5 Sellos / Pergaminos (11 implementados)",
+          "done": true
+        },
+        {
+          "id": "p1_mobs",
+          "text": "+20 Mobs base (300+ entidades implementadas)",
+          "done": true
+        },
+        {
+          "id": "p1_uma",
+          "text": "Base de carreras Uma Musume (uma/)",
+          "done": true
+        },
+        {
+          "id": "p1_minerals",
+          "text": "Todos los minerales base (existentes + 15 minerales sin textura)",
+          "done": true
+        },
+        {
+          "id": "p1_structs",
+          "text": "+20 Estructuras construidas e integradas",
+          "done": false
+        },
+        {
+          "id": "p1_art",
+          "text": "Completar arte/texturas finales (sprites, minerales, pantalla carga)",
+          "done": false
+        },
+        {
+          "id": "p1_lobby_econ",
+          "text": "Construir Lobby y conectar sistema de economía (Yenes)",
+          "done": false
+        },
+        {
+          "id": "p1_weapons",
+          "text": "Armas propias de cada personaje con bonus al 100%",
+          "done": false
+        },
+        {
+          "id": "p1_ui",
+          "text": "Mejorar/reemplazar la UI general de Minecraft",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Fase 2: Balanceo",
+      "period": "Octubre – Noviembre",
+      "pill": "Pendiente",
+      "pillClass": "cyan",
+      "items": [
+        {
+          "id": "p2_chars",
+          "text": "Todos los personajes igual de rotos (revisar Naruto y reworks)",
+          "done": false
+        },
+        {
+          "id": "p2_philo",
+          "text": "Balancear Armadura Filosofal (120 escudo/pieza) y objetos OP",
+          "done": false
+        },
+        {
+          "id": "p2_jinwoo",
+          "text": "Calibrar JinWoo (subida de niveles/XP y armadura)",
+          "done": false
+        },
+        {
+          "id": "p2_loot_mobs",
+          "text": "Calibrar loot de estructuras y dificultad de mobs vs personajes",
+          "done": false
+        },
+        {
+          "id": "p2_econ_scrolls",
+          "text": "Calibrar economía en Yenes y crafteos reales de pergaminos",
+          "done": false
+        },
+        {
+          "id": "p2_polish",
+          "text": "Pulir a todos los personajes existentes antes de misiones",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "Fase 3: Lore, Misiones y Eventos",
+      "period": "Diciembre – Enero",
+      "pill": "Pendiente",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "p3_lore",
+          "text": "Lore Kodansha ('El Editor') + 7 Súper Esferas del Dragón",
+          "done": false
+        },
+        {
+          "id": "p3_paradis",
+          "text": "Misión Isla Paradis (Shingeki: Bertholdt Colosal + Reiner)",
+          "done": false
+        },
+        {
+          "id": "p3_jeju",
+          "text": "Misión Isla Jeju (Solo Leveling: Hormigas + Beru)",
+          "done": false
+        },
+        {
+          "id": "p3_opm",
+          "text": "Misión Asociación de Monstruos (OPM: Black Sperm + Orochi)",
+          "done": false
+        },
+        {
+          "id": "p3_infinity",
+          "text": "Misión Castillo Infinito (Kimetsu: Muzan Boss)",
+          "done": false
+        },
+        {
+          "id": "p3_shibuya",
+          "text": "Misión Shibuya (JJK: Maldiciones + Kenjaku)",
+          "done": false
+        },
+        {
+          "id": "p3_hell",
+          "text": "Misión Infierno (CSM: Demonio de la Oscuridad)",
+          "done": false
+        },
+        {
+          "id": "p3_eclipse",
+          "text": "Misión Eclipse (Berserk: Hordas + Femto)",
+          "done": false
+        },
+        {
+          "id": "p3_lasnoches",
+          "text": "Misión Las Noches (Bleach: Espadas N4–N10)",
+          "done": false
+        },
+        {
+          "id": "p3_minigames",
+          "text": "Eventos: Torneo del Poder, Uma Carreras, Ragnarök, Battle Royale, Among Us DN, Isla Zevil, Blue Lock",
+          "done": false
+        },
+        {
+          "id": "p3_new20",
+          "text": "+20 Personajes nuevos según invitados confirmados",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "Fase 4: Betatesteo y Pulido",
+      "period": "Febrero – Marzo",
+      "pill": "Pendiente",
+      "pillClass": "crimson",
+      "items": [
+        {
+          "id": "p4_bugs",
+          "text": "Resolver todos los bugs de #bugs-a-arreglar",
+          "done": false
+        },
+        {
+          "id": "p4_mp_test",
+          "text": "Pruebas multijugador de rendimiento, sincronización y paquetes",
+          "done": false
+        },
+        {
+          "id": "p4_final",
+          "text": "Pulido final visual, sonoro y de experiencia de usuario",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "implementedCards": [
+    {
+      "title": "38 Personajes Jugables",
+      "badge": "GestorPersonajes",
+      "items": [
+        {
+          "name": "JJK & CSM",
+          "desc": "Gojo, Sukuna, Denji, Reze, Makima"
+        },
+        {
+          "name": "AoT & Solo Leveling",
+          "desc": "Eren (Titán), Reiner (Acorazado + DB-Long), Levi (ODM), JinWoo (Sombras + Misiones)"
+        },
+        {
+          "name": "Shonen Clásico",
+          "desc": "Naruto, Luffy (Gears 2–5), Gon, Meruem (Devorar), Ichigo, Muzan, Zenitsu, Meliodas, Escanor, Arthur"
+        },
+        {
+          "name": "Seinen / Isekai / Otros",
+          "desc": "Deku, Kazuma, Rudeus (MK-I), Guts, Mob, Kaneki, Edward (Alphonse), Dio (THE WORLD), L, Light (Death Note), Kazuya (Auto/Novias/Alien), Kirito, Gintoki, Leonardo Watch, Chihiro"
+        },
+        {
+          "name": "Re:Zero",
+          "desc": "Reinhard (44 Bendiciones + Reid + Od Lagna), Subaru (Return by Death), Shaula (Escorpión)"
+        }
+      ]
+    },
+    {
+      "title": "Sistemas Core & Mecánicas",
+      "badge": "15+ Sistemas",
+      "items": [
+        {
+          "name": "Progresión y Economía",
+          "desc": "CursedEnergyData, SystemData, StatsSystem (STR/AGI/INT/DEF), Yenes (/yenes)"
+        },
+        {
+          "name": "Sellos y Escudo",
+          "desc": "AltarSellos (2 pasivos + 1 activo, 11 pergaminos), ArmorShieldSystem reparable con Maná"
+        },
+        {
+          "name": "Protección Sekkiseki",
+          "desc": "SekkisekiProtector (radio 5 chunks), permisos por jugador para puertas, cofres y terreno"
+        },
+        {
+          "name": "Crafteo y Recetas",
+          "desc": "Mesas Transmutación T1/T2, Crafteo de Sangre dinámico, 32 recetas bloqueables por servidor"
+        },
+        {
+          "name": "Especiales",
+          "desc": "Metia (Voice Chat + FBO), ODM Gear, Escopeta DB-Long, Uma Musume (/uma), Guía Craft"
+        },
+        {
+          "name": "Motor Visual",
+          "desc": "AtmosphericsClient (B), ImmersiveVFX (/ivfx), CelShading (/outline), Nubes Volumétricas, 26 Emotes"
+        }
+      ]
+    },
+    {
+      "title": "Dimensiones, Biomas y Minerales",
+      "badge": "4 Dim / 13 Biomas",
+      "items": [
+        {
+          "name": "Made in Abyss",
+          "desc": "9 capas verticales con teletransporte en cadena y carga forzada de chunks"
+        },
+        {
+          "name": "Hueco Mundo",
+          "desc": "Noche eterna, cielo custom, 3 biomas, Hollows emergentes, Reishi, Cuarzo Hueco, Menosita"
+        },
+        {
+          "name": "Namek",
+          "desc": "Día eterno, 3 soles (namek_suns), 3 biomas, Pirita Namekiana, árboles Ajisa y casas"
+        },
+        {
+          "name": "Infierno (Custom Nether)",
+          "desc": "3 biomas (bone, giant_plains, sea) vía portal del Nether"
+        },
+        {
+          "name": "Overworld + Minerales",
+          "desc": "Bioma de Sangre, Oasis, Cuevas de Maná, Titán, Filosofal, Carmesí, Sekkiseki + 15 minerales base (mineral_01..15)"
+        }
+      ]
+    },
+    {
+      "title": "Entidades, Armas y Logros",
+      "badge": "300+ Entidades",
+      "items": [
+        {
+          "name": "Packs de Mobs",
+          "desc": "One Piece (65), Solo Leveling (47), Kimetsu (43), Re:Zero (37), JJK (32), AoT (26), Bleach (8), Waifus (79)"
+        },
+        {
+          "name": "Armas y Armaduras",
+          "desc": "20 armas anime, 13 Nichirin, 11 Zanpakuto, Reid, 6 sets de armadura custom, 24 capas/abrigos AoT"
+        },
+        {
+          "name": "Comidas y Otros",
+          "desc": "Semilla del ermitaño, arroz/onigiri/salchipulpo/bento, Jeringa, Death Note, Dedos de Sukuna, Anillos"
+        },
+        {
+          "name": "Logros (13)",
+          "desc": "desbloquear_recetas, obtener_mana_upgrade y árbol progreso/ (11 logros de hechicería)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AnimeSMP (jujutsukit) — Cronograma & Checklist en Vivo</title>
+  <style>
+    :root {
+      --bg: #0b0d14;
+      --bg-elevated: #111522;
+      --card: #151a2b;
+      --card-hover: #1a2035;
+      --border: #252d46;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --crimson: #f43f5e;
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(139, 92, 246, 0.14), transparent 60%),
+        radial-gradient(800px 450px at 90% -5%, rgba(244, 63, 94, 0.12), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 13, 20, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--crimson), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.35);
+    }
+
+    .brand h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--muted);
+    }
+    .sync-pill.live { color: #6ee7b7; border-color: rgba(16,185,129,0.4); background: rgba(16,185,129,0.12); }
+    .sync-pill.dirty { color: #fcd34d; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.14); }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .global-progress-wrap {
+      min-width: 260px;
+      flex: 1;
+      max-width: 420px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+    .progress-meta strong { color: var(--emerald); font-size: 0.92rem; }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #0b0e17;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--violet), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tabs, .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .tab-btn, .filter-btn, .action-btn {
+      background: var(--bg-elevated);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn { font-size: 0.86rem; padding: 8px 15px; }
+    .tab-btn:hover, .filter-btn:hover, .action-btn:hover { color: var(--text); border-color: #3d4a70; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(244, 63, 94, 0.2));
+      color: #fff;
+      border-color: var(--violet);
+    }
+    .filter-btn.active { background: rgba(16, 185, 129, 0.18); color: var(--emerald); border-color: var(--emerald); }
+    .action-btn.primary {
+      background: linear-gradient(135deg, var(--violet), #6366f1);
+      color: #fff;
+      border-color: transparent;
+    }
+    .action-btn.primary:hover { filter: brightness(1.1); }
+    .action-btn.publish {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #032217;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    .action-btn.publish:hover { filter: brightness(1.08); }
+    .action-btn.danger:hover { color: var(--crimson); border-color: var(--crimson); }
+
+    .search-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      min-width: 210px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--violet); }
+
+    .container { max-width: 1380px; margin: 0 auto; padding: 22px 24px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 17px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: var(--accent, var(--violet));
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; margin: 3px 0 2px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 520px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .section-header {
+      padding: 15px 17px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; flex: 1; }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.16);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      white-space: nowrap;
+    }
+    .pill.crimson { background: rgba(244, 63, 94, 0.15); color: #fda4af; border-color: rgba(244, 63, 94, 0.35); }
+    .pill.emerald { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.35); }
+    .pill.amber { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+    .pill.cyan { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border-color: rgba(6, 182, 212, 0.35); }
+
+    .section-body {
+      padding: 12px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-card.collapsed .section-body { display: none; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(11, 13, 20, 0.55);
+      border: 1px solid rgba(37, 45, 70, 0.7);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .check-item:hover { background: var(--card-hover); border-color: #364266; }
+
+    .check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      margin-top: 2px;
+      border-radius: 5px;
+      border: 2px solid #475569;
+      background: #0b0d14;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .check-item input[type="checkbox"]:checked { background: var(--emerald); border-color: var(--emerald); }
+    .check-item input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #06281e;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    .check-text { font-size: 0.87rem; color: var(--text); flex: 1; }
+    .check-text small { display: block; color: var(--muted); font-size: 0.77rem; margin-top: 2px; }
+    .check-item.done .check-text { color: var(--muted); text-decoration: line-through; opacity: 0.78; }
+    .check-item.hidden { display: none; }
+
+    .item-actions {
+      display: flex;
+      gap: 4px;
+      opacity: 0.35;
+      transition: opacity 0.15s ease;
+    }
+    .check-item:hover .item-actions,
+    .impl-list li:hover .item-actions,
+    .section-header:hover .item-actions { opacity: 1; }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); border-color: var(--border); }
+    .icon-btn.del:hover { color: var(--crimson); border-color: rgba(244,63,94,0.4); }
+
+    .add-inline-btn {
+      margin-top: 4px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px dashed #334155;
+      background: rgba(11, 13, 20, 0.35);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .add-inline-btn:hover {
+      border-color: var(--violet);
+      color: #ddd6fe;
+      background: rgba(139, 92, 246, 0.1);
+    }
+
+    .impl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .impl-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 17px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .impl-card h3 {
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .impl-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; }
+    .impl-list li {
+      padding: 8px 10px;
+      background: rgba(11, 13, 20, 0.55);
+      border-radius: 9px;
+      border: 1px solid rgba(37, 45, 70, 0.65);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .impl-list li strong { color: #e2e8f0; }
+    .impl-list li span { color: var(--muted); }
+
+    .phase-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .phase-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .phase-step h4 { font-size: 0.94rem; margin-bottom: 4px; }
+    .phase-step p { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+
+    .empty-note { text-align: center; padding: 32px; color: var(--muted); font-size: 0.95rem; display: none; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal h2 { font-size: 1.08rem; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--violet); }
+    .form-hint { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      background: #182036;
+      border: 1px solid var(--violet);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer { text-align: center; padding: 28px 16px 40px; color: var(--muted); font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-badge">AS</div>
+          <div>
+            <h1>AnimeSMP (<code>jujutsukit</code>) — Cronograma &amp; Checklist</h1>
+            <p>
+              <span>Edición completa + sincronización en vivo</span>
+              <span id="syncPill" class="sync-pill"><span class="sync-dot"></span><span id="syncLabel">Local</span></span>
+            </p>
+          </div>
+        </div>
+        <div class="global-progress-wrap">
+          <div class="progress-meta">
+            <span>Progreso del Checklist</span>
+            <strong id="globalStats">0 / 0 (0%)</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="globalBar"></div></div>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="checklist">Checklist Maestro</button>
+          <button class="tab-btn" data-tab="phases">Cronograma por Fases</button>
+          <button class="tab-btn" data-tab="implemented">Ya Implementado</button>
+        </div>
+        <div class="toolbar">
+          <input type="search" id="searchInput" class="search-box" placeholder="Buscar tarea, bug, personaje..." />
+          <button class="filter-btn active" data-filter="all">Todos</button>
+          <button class="filter-btn" data-filter="pending">Pendientes</button>
+          <button class="filter-btn" data-filter="done">Completados</button>
+          <button class="action-btn" id="refreshBtn" title="Traer últimos cambios publicados">Actualizar</button>
+          <button class="action-btn publish" id="publishBtn" title="Subir cambios a GitHub para todo el equipo">Publicar en vivo</button>
+          <button class="action-btn" id="syncConfigBtn">Config Sync</button>
+          <button class="action-btn" id="importBtn">Importar</button>
+          <button class="action-btn" id="exportBtn">Exportar</button>
+          <button class="action-btn danger" id="resetBtn">Resetear</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi-card" style="--accent: var(--violet);">
+        <div class="kpi-label">Personajes Jugables</div>
+        <div class="kpi-value">38</div>
+        <div class="kpi-sub">Con escalado 0–20 dedos Sukuna</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--crimson);">
+        <div class="kpi-label">Entidades y Mobs</div>
+        <div class="kpi-value">300+</div>
+        <div class="kpi-sub">AoT, JJK, KnY, OP, Re:Zero, SL, Waifus</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--cyan);">
+        <div class="kpi-label">Dimensiones / Biomas</div>
+        <div class="kpi-value">4 / 13</div>
+        <div class="kpi-sub">Abyss, Namek, Hueco Mundo, Infierno</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--amber);">
+        <div class="kpi-label">Bloques &amp; Minerales</div>
+        <div class="kpi-value">40+ / 15</div>
+        <div class="kpi-sub">Incluye 15 minerales base sin textura</div>
+      </div>
+      <div class="kpi-card" style="--accent: var(--emerald);">
+        <div class="kpi-label">Sellos, Recetas y Logros</div>
+        <div class="kpi-value">11 / 123 / 13</div>
+        <div class="kpi-sub">32 recetas bloqueables por servidor</div>
+      </div>
+    </section>
+
+    <section id="tab-checklist" class="tab-panel active">
+      <div class="section-actions-bar">
+        <button class="action-btn primary" id="addSectionBtn">+ Nueva categoría</button>
+      </div>
+      <div class="cards-grid" id="checklistContainer"></div>
+      <div class="empty-note" id="emptyChecklist">No hay tareas que coincidan con tu filtro o búsqueda.</div>
+    </section>
+
+    <section id="tab-phases" class="tab-panel">
+      <div class="phase-banner" id="phaseSummaryBanner"></div>
+      <div class="section-actions-bar">
+        <button class="action-btn primary" id="addPhaseBtn">+ Nueva fase</button>
+      </div>
+      <div class="cards-grid" id="phasesContainer"></div>
+    </section>
+
+    <section id="tab-implemented" class="tab-panel">
+      <div class="section-actions-bar">
+        <button class="action-btn primary" id="addImplCardBtn">+ Nueva tarjeta</button>
+      </div>
+      <div class="impl-grid" id="implementedContainer"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    Auto-guardado local + Sync en vivo vía <code>data.json</code> (GitHub Pages) · AnimeSMP / JujutsuKit
+  </footer>
+
+  <script>
+    const DEFAULT_DATA = {
+  "version": 1,
+  "updatedAt": "2026-12-31T00:55:16.794931+00:00",
+  "checklistSections": [
+    {
+      "id": "bugs",
+      "title": "A. Bugs a Arreglar (#bugs-a-arreglar)",
+      "pill": "Crítico",
+      "pillClass": "crimson",
+      "items": [
+        {
+          "id": "bug_makima",
+          "text": "Makima inmortal",
+          "sub": "Revisar condición de inmortalidad/regeneración en combate",
+          "done": false
+        },
+        {
+          "id": "bug_gojo_hsphere",
+          "text": "Doble Vacío Infinito (hsphere)",
+          "sub": "Si se activan dos Vacíos Infinitos a la vez, una de las esferas no se borra",
+          "done": false
+        },
+        {
+          "id": "bug_helmet_fp",
+          "text": "Casco visible en primera persona",
+          "sub": "Ocultar el render del casco en 1ra persona",
+          "done": false
+        },
+        {
+          "id": "bug_odm_f5",
+          "text": "Crosshair ODM en F5",
+          "sub": "Mejorar raycast/detección del punto exacto al apuntar en tercera persona",
+          "done": false
+        },
+        {
+          "id": "bug_abyss_y0",
+          "text": "Anomalía capa Y=0 en Made in Abyss",
+          "sub": "Corregir comportamiento visual/físico al cruzar Y=0",
+          "done": false
+        },
+        {
+          "id": "bug_f5_roof",
+          "text": "Cámara F5 contra techos",
+          "sub": "Evitar clipping/mal posicionamiento de cámara bajo techos",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_extract",
+          "text": "JinWoo: sombras extraídas no van al ejército",
+          "sub": "Verificar guardado en ShadowArmyData al extraer",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_ff",
+          "text": "JinWoo: sombras pegan al propio dueño",
+          "sub": "Corregir friendly fire de invocaciones hacia el invocador",
+          "done": false
+        },
+        {
+          "id": "bug_jinwoo_ui",
+          "text": "JinWoo: invocar sombra específica desde pestaña",
+          "sub": "Permitir invocar una puntual desde UI, manteniendo la habilidad grupal",
+          "done": false
+        },
+        {
+          "id": "bug_pacto_hearts",
+          "text": "Pergamino Pacto limita a 5 corazones fijos",
+          "sub": "Debe reducir exactamente el 50% de la vida máxima, no fijar 5 corazones",
+          "done": false
+        },
+        {
+          "id": "bug_f1_body_hand",
+          "text": "F1 muestra cuerpo / mano invisible",
+          "sub": "En F1 sigue viéndose el personaje y a veces nunca se ve la mano",
+          "done": false
+        },
+        {
+          "id": "bug_gojo_frames",
+          "text": "Frames acumulados en Gojo (Azul/Rojo/Púrpura)",
+          "sub": "Los efectos quedan cargados demasiado tiempo y se superponen",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "chars",
+      "title": "B. Personajes Nuevos y Reworks (#ideas-de-personajes)",
+      "pill": "Personajes",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "char_base_reworks",
+          "text": "Base implementada: Kaneki, Reiner, Arthur, Meruem, Reinhard (44 bendiciones), Edward, Levi, Deku",
+          "sub": "Ya existen en poderes/; falta balanceo y pulido fino",
+          "done": true
+        },
+        {
+          "id": "char_naoya",
+          "text": "Nuevo personaje: Naoya Zenin (pedido por Kashi)",
+          "sub": "Incluye Ulti: Proyección",
+          "done": false
+        },
+        {
+          "id": "char_db",
+          "text": "Evaluar inclusión de Goku, Vegeta y Freezer",
+          "sub": "Según confirmación final de participantes",
+          "done": false
+        },
+        {
+          "id": "char_naruto_wall",
+          "text": "Naruto Rework: Pasivas de correr brazos atrás (+150%) y correr por paredes",
+          "sub": "Auto-step de bloques incluido",
+          "done": false
+        },
+        {
+          "id": "char_naruto_rasengan",
+          "text": "Naruto Rework: Rasengan con dash aéreo (3 cargas) y anulación de caída",
+          "sub": "Clic izq directo o embestida con clic der",
+          "done": false
+        },
+        {
+          "id": "char_naruto_sexy",
+          "text": "Naruto Rework: Jutsu Sexy / Jutsu Harem",
+          "sub": "Inmoviliza 10–20 bloques con ventana vulnerable de 5s",
+          "done": false
+        },
+        {
+          "id": "char_naruto_clones",
+          "text": "Naruto Rework: Clones de sombra avanzados",
+          "sub": "1–2 clones con ítem en mano, Giant Rasengan (1 clon) y Barrage (10 clones)",
+          "done": false
+        },
+        {
+          "id": "char_naruto_ultis",
+          "text": "Naruto Rework: ULTI con 3 transformaciones (Kyubi, Sabio, Kurama)",
+          "sub": "Incluye Kata de los sapos, Rasenshuriken teledirigido y Detección sensorial",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_combat",
+          "text": "Ichigo Rework: Modo combate entrega Zangetsu Shikai y bloquea hotbar",
+          "sub": "Requiere espacio libre en hotbar",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_train",
+          "text": "Ichigo Rework: Entrenamiento en ciudad horizontal vs White Ichigo / Tensa Zangetsu",
+          "sub": "Desbloquea Máscara Hollow y ULTI Mugetsu",
+          "done": false
+        },
+        {
+          "id": "char_ichigo_bankai",
+          "text": "Ichigo Rework: Bankai con Cargar Reiatsu, Shunpo y Getsuga Tensho (30b)",
+          "sub": "Sub-habilidades ramificadas",
+          "done": false
+        },
+        {
+          "id": "char_luffy_hands",
+          "text": "Luffy Rework: Manos ambidiestras con enganche a bloques tipo ODM",
+          "sub": "15 bloques, 1s de viaje, cancelar impulso con Shift",
+          "done": false
+        },
+        {
+          "id": "char_kazuya_alien",
+          "text": "Ajustes Kazuya Alien: sin inventario propio, NPC copia equipo e Infinito afecta al Alien",
+          "sub": "3 ajustes puntuales en KazuyaNpcEntity / Modo Alien",
+          "done": false
+        },
+        {
+          "id": "char_titan_limbs",
+          "text": "Titanes (Reiner/Eren): verificar agarre shifteando (5s → 25b) y endurecimiento de Eren",
+          "sub": "ArmoredSectionManager y TitanLimbHudOverlay ya están en el código",
+          "done": false
+        },
+        {
+          "id": "char_impact_frames",
+          "text": "Extender Impact Frames al blandir espadas clave",
+          "sub": "Ya implementado en DragonSwordReidItem",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "title": "C. Dimensiones, Biomas y Estructuras",
+      "pill": "Mundo",
+      "pillClass": "cyan",
+      "items": [
+        {
+          "id": "world_hueco_prog",
+          "text": "Hueco Mundo: progresión Reishi → Cuarzo Hueco → Menosita → Zanpakutos",
+          "sub": "Implementado con HollowEmergenceSystem y BleachBlocks/Items",
+          "done": true
+        },
+        {
+          "id": "world_hueco_sand",
+          "text": "Hueco Mundo: hacer la arena más blanca visualmente",
+          "sub": "Ajuste de textura/paleta de hueco_mundo",
+          "done": false
+        },
+        {
+          "id": "world_namek_ship",
+          "text": "Namek: Nave de Katatz / Capsule Corp para viajar a la dimensión",
+          "sub": "Método oficial de acceso en survival",
+          "done": false
+        },
+        {
+          "id": "world_namek_fluid",
+          "text": "Namek: Líquido verde propio (cubo recogible + x2 velocidad de nado)",
+          "sub": "Reemplazar agua vanilla en Namek",
+          "done": false
+        },
+        {
+          "id": "world_namek_ore",
+          "text": "Namek: Mineral Namekita y Namekita cruda que quema en la mano",
+          "sub": "Texturas ya compartidas en #arte",
+          "done": false
+        },
+        {
+          "id": "world_demon_cont",
+          "text": "Bioma Continente Demoníaco (Mushoku Tensei)",
+          "sub": "Desierto naranja + tormentas de arena + fósiles + Villa Migurd + Bosque Petrificado",
+          "done": false
+        },
+        {
+          "id": "world_drum_aot",
+          "text": "Biomas Isla de Drum (One Piece) y Bosque de Árboles Gigantes (AoT)",
+          "sub": "Nuevos biomas propuestos en #ideas-de-biomas",
+          "done": false
+        },
+        {
+          "id": "world_top_dim",
+          "text": "Dimensión Torneo del Poder (tipo End)",
+          "sub": "Arena de evento multiversal",
+          "done": false
+        },
+        {
+          "id": "world_lobby",
+          "text": "Construir Lobby principal del servidor",
+          "sub": "Incluye zona para las 7 Súper Esferas",
+          "done": false
+        },
+        {
+          "id": "world_structures_20",
+          "text": "+20 Estructuras en el mundo (Casa Rudeus, Gremio Aventureros, Villas Sangre, Misiones)",
+          "sub": "Actualmente solo hay árboles y casa de Namek",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "mechanics",
+      "title": "D. Ítems, Bloques y Mecánicas",
+      "pill": "Sistemas",
+      "pillClass": "amber",
+      "items": [
+        {
+          "id": "mech_minerals_15",
+          "text": "Base de 15 minerales funcionales sin textura (mineral_01..15)",
+          "sub": "Menas, bloques, loot Fortune/Silk Touch, recetas, tags y worldgen listos",
+          "done": true
+        },
+        {
+          "id": "mech_stand_arrow",
+          "text": "Flecha de Stand (~10 Stands aleatorios con energía propia)",
+          "sub": "Nuevo sistema de poder con cooldown",
+          "done": false
+        },
+        {
+          "id": "mech_keepinv",
+          "text": "KeepInventory selectivo mejorable + cofre/caja de muerte PvP",
+          "sub": "Ítem/encantamiento por tiers para conservar objetos puntuales",
+          "done": false
+        },
+        {
+          "id": "mech_ulti_unlock",
+          "text": "Sistema de Ultis con ítem consumible y activación segura",
+          "sub": "Evitar activar la Ulti por accidente",
+          "done": false
+        },
+        {
+          "id": "mech_dragonballs",
+          "text": "Esferas y Súper Esferas del Dragón + sistema de deseos",
+          "sub": "7 Súper Esferas en misiones + deseos normales / revivir",
+          "done": false
+        },
+        {
+          "id": "mech_char_weapons",
+          "text": "Bonus de arma propia por personaje (Levi, Zenitsu, Escanor, Meliodas, etc.)",
+          "sub": "Zangetsu ya tiene resonancia con Ichigo; falta el resto",
+          "done": false
+        },
+        {
+          "id": "mech_backpack",
+          "text": "Mochila dimensional (inventario portátil isekai)",
+          "sub": "Propuesto en #ideas-de-items",
+          "done": false
+        },
+        {
+          "id": "mech_steel_shield",
+          "text": "Escudo de Acero irrompible por hachas inferiores al tier Acero",
+          "sub": "Verificar lógica en SteelShieldItem",
+          "done": false
+        },
+        {
+          "id": "mech_shark_rework",
+          "text": "Pergamino Piel de Tiburón: invisibilidad/intangibilidad parcial en agua estilo Beam",
+          "sub": "Partículas al moverse, +50% respiración y botón toggle",
+          "done": false
+        },
+        {
+          "id": "mech_dyn_light",
+          "text": "Ítem de Luz Dinámica desactivable en slot de accesorio",
+          "sub": "Iluminación portátil alrededor del jugador",
+          "done": false
+        },
+        {
+          "id": "mech_minor_recipes",
+          "text": "Renombrar Flujo→Flow, rework recetas de pergaminos y recetas herrería 11 Nichirin",
+          "sub": "Base + tinte + mejora de maná en Mesa de Herrería",
+          "done": false
+        },
+        {
+          "id": "mech_absorcion_oricalco",
+          "text": "Revisar mecánica de Piedra de Absorción y evaluar Oricalco (Saint Seiya)",
+          "sub": "piedra_absorcion existe como ítem; Oricalco falta",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "mobs_npcs",
+      "title": "E. Mobs, Bosses y NPCs",
+      "pill": "Entidades",
+      "pillClass": "emerald",
+      "items": [
+        {
+          "id": "mob_existing",
+          "text": "Mobs base: Gran Conejo, Culto de la Bruja, Shaula, Beru, Muzan, +300 entidades",
+          "sub": "Registrados en ModEntities / Rezero / Kimetsu / OP / AoT / JJK",
+          "done": true
+        },
+        {
+          "id": "mob_espadas",
+          "text": "Bosses Espadas N4–N10 (Misión Las Noches - Bleach)",
+          "sub": "Fases, Ceros, clones, control mental, Pantera, Lanza del Relámpago",
+          "done": false
+        },
+        {
+          "id": "mob_opm_bosses",
+          "text": "Bosses Orochi y Black Sperm (multiplicable al morir) — OPM",
+          "sub": "Misión Asociación de Monstruos",
+          "done": false
+        },
+        {
+          "id": "mob_event_bosses",
+          "text": "Bosses Kenjaku (Shibuya), Demonio Oscuridad (Infierno), Femto (Eclipse) y Boss de Maná",
+          "sub": "Jefes finales de sus respectivas misiones/biomas",
+          "done": false
+        },
+        {
+          "id": "npc_senkuu",
+          "text": "NPC Senkuu (progresión diaria con diálogo1 / diálogo2 y libro de recetas)",
+          "sub": "Desbloqueo colaborativo de recetas en el servidor",
+          "done": false
+        },
+        {
+          "id": "npc_lore_others",
+          "text": "NPCs Aldeano-kun, Bocchi (caja de mango easter egg) y Doraemon",
+          "sub": "Worldbuilding y easter eggs en la aldea/lobby",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "ui_art",
+      "title": "F. UI, Arte y Logros",
+      "pill": "Visual",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "ui_sf_hud",
+          "text": "HUD de Combate estilo Street Fighter (2 barras enfrentadas con cara de jugador)",
+          "sub": "Visible en esquinas superiores para arenas y espectadores",
+          "done": false
+        },
+        {
+          "id": "ui_sprites_11",
+          "text": "11 Sprites faltantes de habilidades (Explosión, Salto, Correr, Patada, Esquive, TP, etc.)",
+          "sub": "Completar set junto a los 15 sprites ya enviados",
+          "done": false
+        },
+        {
+          "id": "ui_minerals_png",
+          "text": "Texturas PNG para los 15 minerales nuevos (mineral_01..15)",
+          "sub": "Mena, bloque e ítem (actualmente sin textura por diseño)",
+          "done": false
+        },
+        {
+          "id": "ui_waiting_bg",
+          "text": "Pantalla de espera waiting_background.png (1920x1080) y openings",
+          "sub": "Sistema de video/GIF ya funciona en cliente",
+          "done": false
+        },
+        {
+          "id": "ui_f5_cinematic",
+          "text": "Cinemática automática en tercera persona (F5) al transformarse",
+          "sub": "Centrado en el jugador durante la transformación",
+          "done": false
+        },
+        {
+          "id": "ui_tutorials_mc",
+          "text": "Pestaña de Tutoriales en Guía Craft y rediseño general de UI de Minecraft",
+          "sub": "Mejorar menús generales del cliente",
+          "done": false
+        },
+        {
+          "id": "adv_forma_verdadera",
+          "text": "Logro 'Forma verdadera': comer los 20 dedos de Sukuna",
+          "sub": "Propuesto en #idead-de-logros",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase1",
+      "title": "Fase 1: Creación",
+      "period": "Julio – Septiembre",
+      "pill": "En progreso",
+      "pillClass": "amber",
+      "items": [
+        {
+          "id": "p1_sells",
+          "text": "+5 Sellos / Pergaminos (11 implementados)",
+          "done": true
+        },
+        {
+          "id": "p1_mobs",
+          "text": "+20 Mobs base (300+ entidades implementadas)",
+          "done": true
+        },
+        {
+          "id": "p1_uma",
+          "text": "Base de carreras Uma Musume (uma/)",
+          "done": true
+        },
+        {
+          "id": "p1_minerals",
+          "text": "Todos los minerales base (existentes + 15 minerales sin textura)",
+          "done": true
+        },
+        {
+          "id": "p1_structs",
+          "text": "+20 Estructuras construidas e integradas",
+          "done": false
+        },
+        {
+          "id": "p1_art",
+          "text": "Completar arte/texturas finales (sprites, minerales, pantalla carga)",
+          "done": false
+        },
+        {
+          "id": "p1_lobby_econ",
+          "text": "Construir Lobby y conectar sistema de economía (Yenes)",
+          "done": false
+        },
+        {
+          "id": "p1_weapons",
+          "text": "Armas propias de cada personaje con bonus al 100%",
+          "done": false
+        },
+        {
+          "id": "p1_ui",
+          "text": "Mejorar/reemplazar la UI general de Minecraft",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase2",
+      "title": "Fase 2: Balanceo",
+      "period": "Octubre – Noviembre",
+      "pill": "Pendiente",
+      "pillClass": "cyan",
+      "items": [
+        {
+          "id": "p2_chars",
+          "text": "Todos los personajes igual de rotos (revisar Naruto y reworks)",
+          "done": false
+        },
+        {
+          "id": "p2_philo",
+          "text": "Balancear Armadura Filosofal (120 escudo/pieza) y objetos OP",
+          "done": false
+        },
+        {
+          "id": "p2_jinwoo",
+          "text": "Calibrar JinWoo (subida de niveles/XP y armadura)",
+          "done": false
+        },
+        {
+          "id": "p2_loot_mobs",
+          "text": "Calibrar loot de estructuras y dificultad de mobs vs personajes",
+          "done": false
+        },
+        {
+          "id": "p2_econ_scrolls",
+          "text": "Calibrar economía en Yenes y crafteos reales de pergaminos",
+          "done": false
+        },
+        {
+          "id": "p2_polish",
+          "text": "Pulir a todos los personajes existentes antes de misiones",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase3",
+      "title": "Fase 3: Lore, Misiones y Eventos",
+      "period": "Diciembre – Enero",
+      "pill": "Pendiente",
+      "pillClass": "",
+      "items": [
+        {
+          "id": "p3_lore",
+          "text": "Lore Kodansha ('El Editor') + 7 Súper Esferas del Dragón",
+          "done": false
+        },
+        {
+          "id": "p3_paradis",
+          "text": "Misión Isla Paradis (Shingeki: Bertholdt Colosal + Reiner)",
+          "done": false
+        },
+        {
+          "id": "p3_jeju",
+          "text": "Misión Isla Jeju (Solo Leveling: Hormigas + Beru)",
+          "done": false
+        },
+        {
+          "id": "p3_opm",
+          "text": "Misión Asociación de Monstruos (OPM: Black Sperm + Orochi)",
+          "done": false
+        },
+        {
+          "id": "p3_infinity",
+          "text": "Misión Castillo Infinito (Kimetsu: Muzan Boss)",
+          "done": false
+        },
+        {
+          "id": "p3_shibuya",
+          "text": "Misión Shibuya (JJK: Maldiciones + Kenjaku)",
+          "done": false
+        },
+        {
+          "id": "p3_hell",
+          "text": "Misión Infierno (CSM: Demonio de la Oscuridad)",
+          "done": false
+        },
+        {
+          "id": "p3_eclipse",
+          "text": "Misión Eclipse (Berserk: Hordas + Femto)",
+          "done": false
+        },
+        {
+          "id": "p3_lasnoches",
+          "text": "Misión Las Noches (Bleach: Espadas N4–N10)",
+          "done": false
+        },
+        {
+          "id": "p3_minigames",
+          "text": "Eventos: Torneo del Poder, Uma Carreras, Ragnarök, Battle Royale, Among Us DN, Isla Zevil, Blue Lock",
+          "done": false
+        },
+        {
+          "id": "p3_new20",
+          "text": "+20 Personajes nuevos según invitados confirmados",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "fase4",
+      "title": "Fase 4: Betatesteo y Pulido",
+      "period": "Febrero – Marzo",
+      "pill": "Pendiente",
+      "pillClass": "crimson",
+      "items": [
+        {
+          "id": "p4_bugs",
+          "text": "Resolver todos los bugs de #bugs-a-arreglar",
+          "done": false
+        },
+        {
+          "id": "p4_mp_test",
+          "text": "Pruebas multijugador de rendimiento, sincronización y paquetes",
+          "done": false
+        },
+        {
+          "id": "p4_final",
+          "text": "Pulido final visual, sonoro y de experiencia de usuario",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "implementedCards": [
+    {
+      "title": "38 Personajes Jugables",
+      "badge": "GestorPersonajes",
+      "items": [
+        {
+          "name": "JJK & CSM",
+          "desc": "Gojo, Sukuna, Denji, Reze, Makima"
+        },
+        {
+          "name": "AoT & Solo Leveling",
+          "desc": "Eren (Titán), Reiner (Acorazado + DB-Long), Levi (ODM), JinWoo (Sombras + Misiones)"
+        },
+        {
+          "name": "Shonen Clásico",
+          "desc": "Naruto, Luffy (Gears 2–5), Gon, Meruem (Devorar), Ichigo, Muzan, Zenitsu, Meliodas, Escanor, Arthur"
+        },
+        {
+          "name": "Seinen / Isekai / Otros",
+          "desc": "Deku, Kazuma, Rudeus (MK-I), Guts, Mob, Kaneki, Edward (Alphonse), Dio (THE WORLD), L, Light (Death Note), Kazuya (Auto/Novias/Alien), Kirito, Gintoki, Leonardo Watch, Chihiro"
+        },
+        {
+          "name": "Re:Zero",
+          "desc": "Reinhard (44 Bendiciones + Reid + Od Lagna), Subaru (Return by Death), Shaula (Escorpión)"
+        }
+      ]
+    },
+    {
+      "title": "Sistemas Core & Mecánicas",
+      "badge": "15+ Sistemas",
+      "items": [
+        {
+          "name": "Progresión y Economía",
+          "desc": "CursedEnergyData, SystemData, StatsSystem (STR/AGI/INT/DEF), Yenes (/yenes)"
+        },
+        {
+          "name": "Sellos y Escudo",
+          "desc": "AltarSellos (2 pasivos + 1 activo, 11 pergaminos), ArmorShieldSystem reparable con Maná"
+        },
+        {
+          "name": "Protección Sekkiseki",
+          "desc": "SekkisekiProtector (radio 5 chunks), permisos por jugador para puertas, cofres y terreno"
+        },
+        {
+          "name": "Crafteo y Recetas",
+          "desc": "Mesas Transmutación T1/T2, Crafteo de Sangre dinámico, 32 recetas bloqueables por servidor"
+        },
+        {
+          "name": "Especiales",
+          "desc": "Metia (Voice Chat + FBO), ODM Gear, Escopeta DB-Long, Uma Musume (/uma), Guía Craft"
+        },
+        {
+          "name": "Motor Visual",
+          "desc": "AtmosphericsClient (B), ImmersiveVFX (/ivfx), CelShading (/outline), Nubes Volumétricas, 26 Emotes"
+        }
+      ]
+    },
+    {
+      "title": "Dimensiones, Biomas y Minerales",
+      "badge": "4 Dim / 13 Biomas",
+      "items": [
+        {
+          "name": "Made in Abyss",
+          "desc": "9 capas verticales con teletransporte en cadena y carga forzada de chunks"
+        },
+        {
+          "name": "Hueco Mundo",
+          "desc": "Noche eterna, cielo custom, 3 biomas, Hollows emergentes, Reishi, Cuarzo Hueco, Menosita"
+        },
+        {
+          "name": "Namek",
+          "desc": "Día eterno, 3 soles (namek_suns), 3 biomas, Pirita Namekiana, árboles Ajisa y casas"
+        },
+        {
+          "name": "Infierno (Custom Nether)",
+          "desc": "3 biomas (bone, giant_plains, sea) vía portal del Nether"
+        },
+        {
+          "name": "Overworld + Minerales",
+          "desc": "Bioma de Sangre, Oasis, Cuevas de Maná, Titán, Filosofal, Carmesí, Sekkiseki + 15 minerales base (mineral_01..15)"
+        }
+      ]
+    },
+    {
+      "title": "Entidades, Armas y Logros",
+      "badge": "300+ Entidades",
+      "items": [
+        {
+          "name": "Packs de Mobs",
+          "desc": "One Piece (65), Solo Leveling (47), Kimetsu (43), Re:Zero (37), JJK (32), AoT (26), Bleach (8), Waifus (79)"
+        },
+        {
+          "name": "Armas y Armaduras",
+          "desc": "20 armas anime, 13 Nichirin, 11 Zanpakuto, Reid, 6 sets de armadura custom, 24 capas/abrigos AoT"
+        },
+        {
+          "name": "Comidas y Otros",
+          "desc": "Semilla del ermitaño, arroz/onigiri/salchipulpo/bento, Jeringa, Death Note, Dedos de Sukuna, Anillos"
+        },
+        {
+          "name": "Logros (13)",
+          "desc": "desbloquear_recetas, obtener_mana_upgrade y árbol progreso/ (11 logros de hechicería)"
+        }
+      ]
+    }
+  ]
+};
+
+    const DATA_KEY = "animesmp_roadmap_data_v2";
+    const SYNC_KEY = "animesmp_sync_config_v1";
+
+    let appData = loadLocalData();
+    let syncCfg = loadSyncConfig();
+    let hasUnsavedPublish = false;
+    let currentFilter = "all";
+    let currentSearch = "";
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    function uid(prefix = "id") {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    function detectGitHubFromUrl() {
+      const host = location.hostname || "";
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const parts = location.pathname.split("/").filter(Boolean);
+        const repo = parts[0] || "animesmp-roadmap";
+        return { owner, repo, branch: "main" };
+      }
+      return { owner: "Matyalexiss", repo: "animesmp-roadmap", branch: "main" };
+    }
+
+    function loadSyncConfig() {
+      const auto = detectGitHubFromUrl();
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}");
+        return {
+          owner: saved.owner || auto.owner,
+          repo: saved.repo || auto.repo,
+          branch: saved.branch || auto.branch,
+          token: saved.token || "",
+          autoRefresh: saved.autoRefresh !== false
+        };
+      } catch {
+        return { ...auto, token: "", autoRefresh: true };
+      }
+    }
+
+    function saveSyncConfig() {
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+    }
+
+    function loadLocalData() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.checklistSections) && Array.isArray(parsed.phases)) {
+            return parsed;
+          }
+        }
+      } catch {}
+      return clone(DEFAULT_DATA);
+    }
+
+    function persistLocal(markDirty = true) {
+      appData.updatedAt = new Date().toISOString();
+      localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+      if (markDirty) {
+        hasUnsavedPublish = true;
+        updateSyncPill();
+      }
+    }
+
+    function updateSyncPill(mode) {
+      const pill = document.getElementById("syncPill");
+      const label = document.getElementById("syncLabel");
+      pill.classList.remove("live", "dirty");
+      if (hasUnsavedPublish) {
+        pill.classList.add("dirty");
+        label.textContent = "Cambios sin publicar";
+      } else if (mode === "live") {
+        pill.classList.add("live");
+        label.textContent = `En vivo · ${syncCfg.owner}/${syncCfg.repo}`;
+      } else {
+        label.textContent = location.protocol === "file:" ? "Offline (file://)" : "Local";
+      }
+    }
+
+    async function fetchLiveData(silent = false) {
+      if (location.protocol === "file:") {
+        updateSyncPill("local");
+        if (!silent) showToast("Modo local (file://). Súbelo a GitHub Pages para sync en vivo.");
+        return;
+      }
+      const urls = [];
+      if (syncCfg.owner && syncCfg.repo) {
+        urls.push(`https://raw.githubusercontent.com/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/${encodeURIComponent(syncCfg.branch || "main")}/data.json?t=${Date.now()}`);
+      }
+      urls.push(`./data.json?t=${Date.now()}`);
+
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const remote = await res.json();
+          if (remote && Array.isArray(remote.checklistSections) && Array.isArray(remote.phases)) {
+            if (!hasUnsavedPublish) {
+              appData = remote;
+              localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+              renderAll();
+            }
+            updateSyncPill("live");
+            if (!silent) showToast("Datos actualizados desde la nube");
+            return;
+          }
+        } catch {}
+      }
+      updateSyncPill("local");
+      if (!silent) showToast("No se pudo conectar con data.json remoto");
+    }
+
+    async function publishToGitHub() {
+      if (!syncCfg.token || !syncCfg.owner || !syncCfg.repo) {
+        openSyncConfigModal(true);
+        return;
+      }
+      const btn = document.getElementById("publishBtn");
+      const oldText = btn.textContent;
+      btn.textContent = "Publicando...";
+      btn.disabled = true;
+
+      try {
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/data.json`;
+        const headers = {
+          "Authorization": `Bearer ${syncCfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        let sha = undefined;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch || "main")}`, { headers });
+        if (getRes.ok) {
+          const meta = await getRes.json();
+          sha = meta.sha;
+        } else if (getRes.status !== 404) {
+          throw new Error(`GitHub GET ${getRes.status}`);
+        }
+
+        appData.updatedAt = new Date().toISOString();
+        const jsonStr = JSON.stringify(appData, null, 2) + "\n";
+        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: `Update AnimeSMP roadmap (${new Date().toLocaleString("es-CL")})`,
+            content: contentB64,
+            branch: syncCfg.branch || "main",
+            ...(sha ? { sha } : {})
+          })
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `GitHub PUT ${putRes.status}`);
+        }
+
+        hasUnsavedPublish = false;
+        localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+        updateSyncPill("live");
+        showToast("Publicado en vivo en GitHub");
+      } catch (err) {
+        showToast(`Error al publicar: ${err.message}`);
+      } finally {
+        btn.textContent = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    function itemMatches(item) {
+      const checked = !!item.done;
+      const mf = currentFilter === "all" || (currentFilter === "done" && checked) || (currentFilter === "pending" && !checked);
+      const q = currentSearch.trim().toLowerCase();
+      const ms = !q || item.text.toLowerCase().includes(q) || (item.sub && item.sub.toLowerCase().includes(q));
+      return mf && ms;
+    }
+
+    function renderGroup(list, containerEl, groupType) {
+      let visibleGroups = 0;
+      containerEl.innerHTML = list.map((sec, sIdx) => {
+        const total = sec.items.length;
+        const doneCount = sec.items.filter(i => i.done).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        const anyVisible = sec.items.length === 0 || sec.items.some(itemMatches);
+        if (anyVisible) visibleGroups++;
+
+        const itemsHtml = sec.items.map((item, iIdx) => {
+          const hidden = itemMatches(item) ? "" : "hidden";
+          return `
+            <div class="check-item ${item.done ? "done" : ""} ${hidden}">
+              <label class="check-label">
+                <input type="checkbox" ${item.done ? "checked" : ""} onchange="toggleItem('${groupType}', ${sIdx}, ${iIdx}, this.checked)" />
+                <div class="check-text">
+                  ${esc(item.text)}
+                  ${item.sub ? `<small>${esc(item.sub)}</small>` : ""}
+                </div>
+              </label>
+              <div class="item-actions">
+                <button class="icon-btn" title="Editar" onclick="openItemModal('${groupType}', ${sIdx}, ${iIdx})">✎</button>
+                <button class="icon-btn del" title="Eliminar" onclick="deleteItem('${groupType}', ${sIdx}, ${iIdx})">🗑</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="section-card" style="${anyVisible ? "" : "display:none"}">
+            <div class="section-header" onclick="if(!event.target.closest('.item-actions')) this.parentElement.classList.toggle('collapsed')">
+              <div class="section-title-row">
+                <div class="section-title"><span>${esc(sec.title)}</span></div>
+                <div class="header-right">
+                  <span class="pill ${esc(sec.pillClass || "")}">${esc(sec.pill || "")}${sec.period ? ` · ${esc(sec.period)}` : ""} · ${doneCount}/${total}</span>
+                  <div class="item-actions">
+                    <button class="icon-btn" title="Editar sección" onclick="openSectionModal('${groupType}', ${sIdx})">✎</button>
+                    <button class="icon-btn del" title="Eliminar sección" onclick="deleteSection('${groupType}', ${sIdx})">🗑</button>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            </div>
+            <div class="section-body">
+              ${itemsHtml}
+              <button class="add-inline-btn" onclick="openItemModal('${groupType}', ${sIdx}, null)">+ Agregar tarea</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      return visibleGroups;
+    }
+
+    function renderPhaseBanner() {
+      const el = document.getElementById("phaseSummaryBanner");
+      el.innerHTML = appData.phases.map(p => {
+        const total = p.items.length;
+        const done = p.items.filter(i => i.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        return `
+          <div class="phase-step">
+            <h4>${esc(p.title)}</h4>
+            <p>${esc(p.period || "Sin fecha")} — <strong>${done}/${total}</strong> (${pct}%)</p>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderImplemented() {
+      const q = currentSearch.trim().toLowerCase();
+      const el = document.getElementById("implementedContainer");
+      el.innerHTML = appData.implementedCards.map((card, cIdx) => {
+        const filtered = card.items.map((it, iIdx) => ({ ...it, iIdx })).filter(it =>
+          !q || card.title.toLowerCase().includes(q) || it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q)
+        );
+        if (q && !filtered.length) return "";
+        return `
+          <article class="impl-card">
+            <h3>
+              <span>${esc(card.title)}</span>
+              <div class="header-right">
+                <span class="pill emerald">${esc(card.badge)}</span>
+                <div class="item-actions">
+                  <button class="icon-btn" title="Editar tarjeta" onclick="openImplCardModal(${cIdx})">✎</button>
+                  <button class="icon-btn del" title="Eliminar tarjeta" onclick="deleteImplCard(${cIdx})">🗑</button>
+                </div>
+              </div>
+            </h3>
+            <ul class="impl-list">
+              ${filtered.map(it => `
+                <li>
+                  <div><strong>${esc(it.name)}:</strong> <span>${esc(it.desc)}</span></div>
+                  <div class="item-actions">
+                    <button class="icon-btn" title="Editar" onclick="openImplItemModal(${cIdx}, ${it.iIdx})">✎</button>
+                    <button class="icon-btn del" title="Eliminar" onclick="deleteImplItem(${cIdx}, ${it.iIdx})">🗑</button>
+                  </div>
+                </li>
+              `).join("")}
+            </ul>
+            <button class="add-inline-btn" onclick="openImplItemModal(${cIdx}, null)">+ Agregar ítem implementado</button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function updateGlobalStats() {
+      const all = appData.checklistSections.flatMap(s => s.items);
+      const total = all.length;
+      const done = all.filter(i => i.done).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("globalStats").textContent = `${done} / ${total} (${pct}%)`;
+      document.getElementById("globalBar").style.width = `${pct}%`;
+    }
+
+    function renderAll() {
+      const vis = renderGroup(appData.checklistSections, document.getElementById("checklistContainer"), "checklistSections");
+      document.getElementById("emptyChecklist").style.display = vis ? "none" : "block";
+      renderPhaseBanner();
+      renderGroup(appData.phases, document.getElementById("phasesContainer"), "phases");
+      renderImplemented();
+      updateGlobalStats();
+    }
+
+    // CRUD Actions
+    window.toggleItem = (groupType, sIdx, iIdx, checked) => {
+      appData[groupType][sIdx].items[iIdx].done = checked;
+      persistLocal(true);
+      renderAll();
+    };
+
+    window.deleteItem = (groupType, sIdx, iIdx) => {
+      if (!confirm("¿Eliminar esta tarea?")) return;
+      appData[groupType][sIdx].items.splice(iIdx, 1);
+      persistLocal(true);
+      renderAll();
+      showToast("Tarea eliminada");
+    };
+
+    window.deleteSection = (groupType, sIdx) => {
+      if (!confirm("¿Eliminar toda esta categoría/fase y sus tareas?")) return;
+      appData[groupType].splice(sIdx, 1);
+      persistLocal(true);
+      renderAll();
+      showToast("Sección eliminada");
+    };
+
+    window.deleteImplCard = (cIdx) => {
+      if (!confirm("¿Eliminar esta tarjeta de Ya Implementado?")) return;
+      appData.implementedCards.splice(cIdx, 1);
+      persistLocal(true);
+      renderAll();
+    };
+
+    window.deleteImplItem = (cIdx, iIdx) => {
+      appData.implementedCards[cIdx].items.splice(iIdx, 1);
+      persistLocal(true);
+      renderAll();
+    };
+
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+    document.getElementById("modalBackdrop").addEventListener("click", e => {
+      if (e.target.id === "modalBackdrop") closeModal();
+    });
+
+    window.openItemModal = (groupType, sIdx, iIdx) => {
+      const isEdit = iIdx !== null;
+      const item = isEdit ? appData[groupType][sIdx].items[iIdx] : { text: "", sub: "", done: false };
+      openModal(`
+        <h2>${isEdit ? "Editar tarea" : "Agregar nueva tarea"}</h2>
+        <div class="form-group">
+          <label>Título de la tarea</label>
+          <input id="mText" value="${esc(item.text)}" placeholder="Ej: Agregar boss de Namek..." autofocus />
+        </div>
+        <div class="form-group">
+          <label>Detalle / notas (opcional)</label>
+          <textarea id="mSub" rows="2" placeholder="Detalles técnicos, referencias, etc.">${esc(item.sub || "")}</textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" onclick="closeModal()">Cancelar</button>
+          <button class="action-btn primary" id="mSave">Guardar</button>
+        </div>
+      `);
+      document.getElementById("mSave").onclick = () => {
+        const text = document.getElementById("mText").value.trim();
+        const sub = document.getElementById("mSub").value.trim();
+        if (!text) return;
+        if (isEdit) {
+          appData[groupType][sIdx].items[iIdx].text = text;
+          appData[groupType][sIdx].items[iIdx].sub = sub;
+        } else {
+          appData[groupType][sIdx].items.push({ id: uid("task"), text, sub, done: false });
+        }
+        persistLocal(true);
+        renderAll();
+        closeModal();
+        showToast(isEdit ? "Tarea actualizada" : "Tarea agregada");
+      };
+    };
+
+    window.openSectionModal = (groupType, sIdx) => {
+      const isEdit = sIdx !== null;
+      const isPhase = groupType === "phases";
+      const sec = isEdit ? appData[groupType][sIdx] : { title: "", pill: isPhase ? "Pendiente" : "Nuevo", pillClass: "", period: "" };
+      openModal(`
+        <h2>${isEdit ? "Editar sección" : (isPhase ? "Nueva fase" : "Nueva categoría")}</h2>
+        <div class="form-group">
+          <label>Título</label>
+          <input id="sTitle" value="${esc(sec.title)}" placeholder="Ej: G. Nuevas Ideas" />
+        </div>
+        ${isPhase ? `
+        <div class="form-group">
+          <label>Periodo</label>
+          <input id="sPeriod" value="${esc(sec.period || "")}" placeholder="Ej: Abril – Mayo" />
+        </div>` : ""}
+        <div class="form-group">
+          <label>Etiqueta (Badge)</label>
+          <input id="sPill" value="${esc(sec.pill || "")}" placeholder="Ej: Prioridad" />
+        </div>
+        <div class="form-group">
+          <label>Color de etiqueta</label>
+          <select id="sColor">
+            <option value="" ${!sec.pillClass ? "selected" : ""}>Violeta</option>
+            <option value="crimson" ${sec.pillClass === "crimson" ? "selected" : ""}>Rojo / Crítico</option>
+            <option value="emerald" ${sec.pillClass === "emerald" ? "selected" : ""}>Verde</option>
+            <option value="amber" ${sec.pillClass === "amber" ? "selected" : ""}>Ámbar</option>
+            <option value="cyan" ${sec.pillClass === "cyan" ? "selected" : ""}>Cian</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" onclick="closeModal()">Cancelar</button>
+          <button class="action-btn primary" id="sSave">Guardar</button>
+        </div>
+      `);
+      document.getElementById("sSave").onclick = () => {
+        const title = document.getElementById("sTitle").value.trim();
+        if (!title) return;
+        const pill = document.getElementById("sPill").value.trim() || "Lista";
+        const pillClass = document.getElementById("sColor").value;
+        const period = isPhase ? document.getElementById("sPeriod").value.trim() : undefined;
+        if (isEdit) {
+          Object.assign(appData[groupType][sIdx], { title, pill, pillClass, ...(isPhase ? { period } : {}) });
+        } else {
+          appData[groupType].push({ id: uid("sec"), title, pill, pillClass, ...(isPhase ? { period } : {}), items: [] });
+        }
+        persistLocal(true);
+        renderAll();
+        closeModal();
+      };
+    };
+
+    window.openImplCardModal = (cIdx) => {
+      const isEdit = cIdx !== null;
+      const card = isEdit ? appData.implementedCards[cIdx] : { title: "", badge: "Nuevo", items: [] };
+      openModal(`
+        <h2>${isEdit ? "Editar tarjeta" : "Nueva tarjeta (Ya Implementado)"}</h2>
+        <div class="form-group">
+          <label>Título</label>
+          <input id="cTitle" value="${esc(card.title)}" />
+        </div>
+        <div class="form-group">
+          <label>Badge</label>
+          <input id="cBadge" value="${esc(card.badge)}" />
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" onclick="closeModal()">Cancelar</button>
+          <button class="action-btn primary" id="cSave">Guardar</button>
+        </div>
+      `);
+      document.getElementById("cSave").onclick = () => {
+        const title = document.getElementById("cTitle").value.trim();
+        const badge = document.getElementById("cBadge").value.trim() || "Info";
+        if (!title) return;
+        if (isEdit) {
+          appData.implementedCards[cIdx].title = title;
+          appData.implementedCards[cIdx].badge = badge;
+        } else {
+          appData.implementedCards.push({ title, badge, items: [] });
+        }
+        persistLocal(true);
+        renderAll();
+        closeModal();
+      };
+    };
+
+    window.openImplItemModal = (cIdx, iIdx) => {
+      const isEdit = iIdx !== null;
+      const it = isEdit ? appData.implementedCards[cIdx].items[iIdx] : { name: "", desc: "" };
+      openModal(`
+        <h2>${isEdit ? "Editar ítem implementado" : "Agregar ítem implementado"}</h2>
+        <div class="form-group">
+          <label>Nombre / Categoría</label>
+          <input id="iName" value="${esc(it.name)}" placeholder="Ej: Nuevo Sistema" />
+        </div>
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="iDesc" rows="2">${esc(it.desc)}</textarea>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" onclick="closeModal()">Cancelar</button>
+          <button class="action-btn primary" id="iSave">Guardar</button>
+        </div>
+      `);
+      document.getElementById("iSave").onclick = () => {
+        const name = document.getElementById("iName").value.trim();
+        const desc = document.getElementById("iDesc").value.trim();
+        if (!name) return;
+        if (isEdit) {
+          appData.implementedCards[cIdx].items[iIdx] = { name, desc };
+        } else {
+          appData.implementedCards[cIdx].items.push({ name, desc });
+        }
+        persistLocal(true);
+        renderAll();
+        closeModal();
+      };
+    };
+
+    function openSyncConfigModal(promptForToken = false) {
+      openModal(`
+        <h2>Configurar Sincronización en Vivo (GitHub)</h2>
+        ${promptForToken ? `<p style="font-size:0.82rem;color:#fcd34d;margin-bottom:10px;">Para publicar cambios en vivo para todo el equipo, ingresa tu token de GitHub.</p>` : ""}
+        <div class="form-group">
+          <label>Usuario / Organización de GitHub</label>
+          <input id="cfgOwner" value="${esc(syncCfg.owner)}" />
+        </div>
+        <div class="form-group">
+          <label>Nombre del repositorio</label>
+          <input id="cfgRepo" value="${esc(syncCfg.repo)}" />
+        </div>
+        <div class="form-group">
+          <label>Rama (branch)</label>
+          <input id="cfgBranch" value="${esc(syncCfg.branch)}" />
+        </div>
+        <div class="form-group">
+          <label>GitHub Fine-Grained Token (solo para editar/publicar)</label>
+          <input id="cfgToken" type="password" value="${esc(syncCfg.token)}" placeholder="github_pat_..." />
+          <div class="form-hint">Se guarda únicamente en el localStorage de este navegador (nunca se sube a GitHub). Permiso requerido: Contents (Read &amp; Write).</div>
+        </div>
+        <div class="modal-actions">
+          <button class="action-btn" onclick="closeModal()">Cancelar</button>
+          <button class="action-btn primary" id="cfgSave">Guardar</button>
+        </div>
+      `);
+      document.getElementById("cfgSave").onclick = () => {
+        syncCfg.owner = document.getElementById("cfgOwner").value.trim();
+        syncCfg.repo = document.getElementById("cfgRepo").value.trim();
+        syncCfg.branch = document.getElementById("cfgBranch").value.trim() || "main";
+        syncCfg.token = document.getElementById("cfgToken").value.trim();
+        saveSyncConfig();
+        closeModal();
+        showToast("Configuración guardada");
+        fetchLiveData(true);
+      };
+    }
+
+    // Event bindings
+    document.getElementById("addSectionBtn").onclick = () => openSectionModal("checklistSections", null);
+    document.getElementById("addPhaseBtn").onclick = () => openSectionModal("phases", null);
+    document.getElementById("addImplCardBtn").onclick = () => openImplCardModal(null);
+    document.getElementById("refreshBtn").onclick = () => fetchLiveData(false);
+    document.getElementById("publishBtn").onclick = () => publishToGitHub();
+    document.getElementById("syncConfigBtn").onclick = () => openSyncConfigModal(false);
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      currentSearch = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("¿Restablecer todo al estado base original?")) {
+        appData = clone(DEFAULT_DATA);
+        persistLocal(true);
+        renderAll();
+        showToast("Checklist restablecido");
+      }
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "animesmp_roadmap_data.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importBtn").addEventListener("click", () => {
+      document.getElementById("importFile").click();
+    });
+
+    document.getElementById("importFile").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed && Array.isArray(parsed.checklistSections) && Array.isArray(parsed.phases)) {
+          appData = parsed;
+        } else if (parsed && typeof parsed === "object") {
+          // Backwards compatible with { id: boolean } map
+          [...appData.checklistSections, ...appData.phases].forEach(sec => {
+            sec.items.forEach(it => {
+              if (it.id in parsed) it.done = !!parsed[it.id];
+            });
+          });
+        }
+        persistLocal(true);
+        renderAll();
+        showToast("JSON importado correctamente");
+      } catch {
+        showToast("El archivo JSON no es válido");
+      }
+      e.target.value = "";
+    });
+
+    // Init
+    renderAll();
+    updateSyncPill("local");
+    fetchLiveData(true);
+    setInterval(() => {
+      if (syncCfg.autoRefresh && location.protocol !== "file:") {
+        fetchLiveData(true);
+      }
+    }, 60000);
+  </script>
+</body>
+</html>
