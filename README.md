@@ -1,14 +1,12 @@
-# AnimeSMP (`jujutsukit`) — Cronograma & Checklist en Vivo
+# AnimeSMP (`jujutsukit`) — Cronograma & Checklist en Tiempo Real
 
 - **Web en vivo:** https://matyalexiss.github.io/animesmp-roadmap/
 
-## Formas de actualizar en vivo
+## Activar Tiempo Real (gratis, 1 minuto)
 
-1. **En tu PC con 1 clic (sin tokens):**
-   - Haz doble clic en **`abrir_editor.bat`**.
-   - Se abrirá `http://127.0.0.1:8765/` en tu navegador.
-   - Edita lo que quieras y pulsa **Publicar en vivo**: automáticamente guarda `data.json`, hace `git commit` y `git push` como `Matyalexiss` para actualizar la web pública.
+1. Entra a [Firebase Console](https://console.firebase.google.com/) y crea un proyecto gratis.
+2. Ve a **Compilación → Realtime Database → Crear base de datos** y selecciona **Modo de prueba**.
+3. Copia la URL (ej. `https://tu-proyecto-default-rtdb.firebaseio.com`).
+4. Pégala en `FIREBASE_DB_URL` dentro de `index.html` (o en el botón **Conectar Tiempo Real** de la web).
 
-2. **Desde la web pública (`matyalexiss.github.io/animesmp-roadmap`):**
-   - Pulsa **Publicar en vivo**: si no tienes token configurado, copia el JSON actualizado y abre el editor web de GitHub (`Ctrl+A`, `Ctrl+V`, `Commit changes`).
-   - Opcionalmente, en **Config Sync** puedes pegar un Fine-grained Token (`Contents: Read & Write`) para publicar directo sin abrir pestañas.
+Desde ese momento, cualquier persona del equipo que entre a la web podrá marcar, agregar o editar tareas y **todos verán los cambios al instante en vivo**.

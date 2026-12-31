@@ -531,9 +531,7 @@
           <button class="filter-btn active" data-filter="all">Todos</button>
           <button class="filter-btn" data-filter="pending">Pendientes</button>
           <button class="filter-btn" data-filter="done">Completados</button>
-          <button class="action-btn" id="refreshBtn" title="Traer últimos cambios publicados">Actualizar</button>
-          <button class="action-btn publish" id="publishBtn" title="Subir cambios a GitHub para todo el equipo">Publicar en vivo</button>
-          <button class="action-btn" id="syncConfigBtn">Config Sync</button>
+          <button class="action-btn publish" id="realtimeBtn" title="Conectar base de datos en tiempo real (Firebase)">Conectar Tiempo Real</button>
           <button class="action-btn" id="importBtn">Importar</button>
           <button class="action-btn" id="exportBtn">Exportar</button>
           <button class="action-btn danger" id="resetBtn">Resetear</button>
@@ -602,10 +600,11 @@
   <div class="toast" id="toast"></div>
 
   <footer>
-    Auto-guardado local + Sync en vivo vía <code>data.json</code> (GitHub Pages) · AnimeSMP / JujutsuKit
+    Auto-guardado local + Sync en tiempo real (Firebase RTDB) · AnimeSMP / JujutsuKit
   </footer>
 
   <script>
+    const FIREBASE_DB_URL = "";
     const DEFAULT_DATA = {
   "version": 1,
   "updatedAt": "2026-12-31T00:55:16.794931+00:00",
@@ -1323,12 +1322,14 @@
 };
 
     const DATA_KEY = "animesmp_roadmap_data_v2";
-    const SYNC_KEY = "animesmp_sync_config_v1";
+    const RTDB_KEY = "animesmp_rtdb_url_v1";
+    const CLIENT_ID = `c_${Math.random().toString(36).slice(2, 10)}`;
 
+    let rtdbUrl = loadRtdbUrl();
     let appData = loadLocalData();
-    let syncCfg = loadSyncConfig();
-    let hasUnsavedPublish = false;
-    let localBridgeAvailable = false;
+    let eventSource = null;
+    let saveTimer = null;
+    let rtdbConnected = false;
     let currentFilter = "all";
     let currentSearch = "";
 
@@ -1352,35 +1353,39 @@
       t._timer = setTimeout(() => t.classList.remove("show"), 2800);
     }
 
-    function detectGitHubFromUrl() {
-      const host = location.hostname || "";
-      if (host.endsWith(".github.io")) {
-        const owner = host.replace(".github.io", "");
-        const parts = location.pathname.split("/").filter(Boolean);
-        const repo = parts[0] || "animesmp-roadmap";
-        return { owner, repo, branch: "main" };
-      }
-      return { owner: "Matyalexiss", repo: "animesmp-roadmap", branch: "main" };
+    function cleanRtdbUrl(url) {
+      return String(url || "").trim().replace(/\/+$/, "").replace(/\.json$/, "");
     }
 
-    function loadSyncConfig() {
-      const auto = detectGitHubFromUrl();
+    function loadRtdbUrl() {
       try {
-        const saved = JSON.parse(localStorage.getItem(SYNC_KEY) || "{}");
-        return {
-          owner: saved.owner || auto.owner,
-          repo: saved.repo || auto.repo,
-          branch: saved.branch || auto.branch,
-          token: saved.token || "",
-          autoRefresh: saved.autoRefresh !== false
-        };
-      } catch {
-        return { ...auto, token: "", autoRefresh: true };
-      }
+        const params = new URLSearchParams(location.search);
+        const qp = cleanRtdbUrl(params.get("db"));
+        if (qp) {
+          localStorage.setItem(RTDB_KEY, qp);
+          return qp;
+        }
+        const saved = cleanRtdbUrl(localStorage.getItem(RTDB_KEY));
+        if (saved) return saved;
+      } catch {}
+      return cleanRtdbUrl(FIREBASE_DB_URL);
     }
 
-    function saveSyncConfig() {
-      localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+    function normalizeData(d) {
+      const base = clone(DEFAULT_DATA);
+      if (!d || typeof d !== "object") return base;
+      const normGroup = (arr) => (Array.isArray(arr) ? arr : []).map(sec => ({
+        ...sec,
+        items: Array.isArray(sec?.items) ? sec.items : []
+      }));
+      return {
+        version: d.version || 1,
+        updatedAt: d.updatedAt || new Date().toISOString(),
+        _lastClient: d._lastClient || "",
+        checklistSections: Array.isArray(d.checklistSections) ? normGroup(d.checklistSections) : base.checklistSections,
+        phases: Array.isArray(d.phases) ? normGroup(d.phases) : base.phases,
+        implementedCards: Array.isArray(d.implementedCards) ? normGroup(d.implementedCards) : base.implementedCards
+      };
     }
 
     function loadLocalData() {
@@ -1389,179 +1394,102 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.checklistSections) && Array.isArray(parsed.phases)) {
-            return parsed;
+            return normalizeData(parsed);
           }
         }
       } catch {}
       return clone(DEFAULT_DATA);
     }
 
-    function persistLocal(markDirty = true) {
-      appData.updatedAt = new Date().toISOString();
-      localStorage.setItem(DATA_KEY, JSON.stringify(appData));
-      if (markDirty) {
-        hasUnsavedPublish = true;
-        updateSyncPill();
-      }
-    }
-
-    function updateSyncPill(mode) {
+    function updateSyncPill(stateMode = rtdbConnected ? "live" : "local") {
       const pill = document.getElementById("syncPill");
       const label = document.getElementById("syncLabel");
+      const btn = document.getElementById("realtimeBtn");
       pill.classList.remove("live", "dirty");
-      if (hasUnsavedPublish) {
+      if (stateMode === "saving") {
         pill.classList.add("dirty");
-        label.textContent = "Cambios sin publicar";
-      } else if (localBridgeAvailable) {
+        label.textContent = "Sincronizando...";
+      } else if (stateMode === "live") {
         pill.classList.add("live");
-        label.textContent = "Editor Local (1-clic Git)";
-      } else if (mode === "live") {
-        pill.classList.add("live");
-        label.textContent = `En vivo · ${syncCfg.owner}/${syncCfg.repo}`;
+        label.textContent = "En vivo · Tiempo real";
+        if (btn) btn.textContent = "Tiempo Real ✓";
       } else {
-        label.textContent = location.protocol === "file:" ? "Offline (file://)" : "Local";
+        label.textContent = rtdbUrl ? "Reconectando..." : (location.protocol === "file:" ? "Offline (file://)" : "Local (sin DB)");
+        if (btn) btn.textContent = "Conectar Tiempo Real";
       }
     }
 
-    async function fetchLiveData(silent = false) {
-      if (location.protocol === "file:") {
+    function persistLocal(pushRemote = true) {
+      appData.updatedAt = new Date().toISOString();
+      appData._lastClient = CLIENT_ID;
+      localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+      if (pushRemote && rtdbUrl) {
+        updateSyncPill("saving");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveToRealtime(false), 180);
+      }
+    }
+
+    async function saveToRealtime(silent = false) {
+      if (!rtdbUrl) return;
+      try {
+        const payload = { ...appData, _lastClient: CLIENT_ID, updatedAt: new Date().toISOString() };
+        const res = await fetch(`${rtdbUrl}/roadmap.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rtdbConnected = true;
+        updateSyncPill("live");
+        if (!silent) showToast("Guardado en tiempo real");
+      } catch (err) {
         updateSyncPill("local");
-        if (!silent) showToast("Modo local (file://). Súbelo a GitHub Pages para sync en vivo.");
+        if (!silent) showToast(`Error al guardar en Firebase: ${err.message}`);
+      }
+    }
+
+    function connectRealtime() {
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+      if (!rtdbUrl) {
+        rtdbConnected = false;
+        updateSyncPill("local");
         return;
       }
-      const urls = [];
-      if (syncCfg.owner && syncCfg.repo) {
-        urls.push(`https://raw.githubusercontent.com/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/${encodeURIComponent(syncCfg.branch || "main")}/data.json?t=${Date.now()}`);
-      }
-      urls.push(`./data.json?t=${Date.now()}`);
 
-      for (const url of urls) {
+      updateSyncPill("local");
+      eventSource = new EventSource(`${rtdbUrl}/roadmap.json`);
+
+      eventSource.addEventListener("open", () => {
+        rtdbConnected = true;
+        updateSyncPill("live");
+      });
+
+      eventSource.addEventListener("put", ev => {
         try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const remote = await res.json();
-          if (remote && Array.isArray(remote.checklistSections) && Array.isArray(remote.phases)) {
-            if (!hasUnsavedPublish) {
-              appData = remote;
-              localStorage.setItem(DATA_KEY, JSON.stringify(appData));
-              renderAll();
-            }
-            updateSyncPill("live");
-            if (!silent) showToast("Datos actualizados desde la nube");
+          const msg = JSON.parse(ev.data);
+          if (msg.path === "/" && msg.data === null) {
+            saveToRealtime(true);
             return;
           }
+          if (msg.path === "/" && msg.data && typeof msg.data === "object") {
+            if (msg.data._lastClient === CLIENT_ID && msg.data.updatedAt === appData.updatedAt) return;
+            appData = normalizeData(msg.data);
+            localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+            rtdbConnected = true;
+            updateSyncPill("live");
+            renderAll();
+          }
         } catch {}
-      }
-      updateSyncPill("local");
-      if (!silent) showToast("No se pudo conectar con data.json remoto");
-    }
+      });
 
-    async function probeLocalBridge() {
-      if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return false;
-      try {
-        const res = await fetch("/api/ping", { cache: "no-store" });
-        const data = await res.json();
-        if (res.ok && data && data.ok) {
-          localBridgeAvailable = true;
-          updateSyncPill("live");
-          return true;
-        }
-      } catch {}
-      return false;
-    }
-
-    async function publishToGitHub() {
-      const btn = document.getElementById("publishBtn");
-      const oldText = btn.textContent;
-      btn.textContent = "Publicando...";
-      btn.disabled = true;
-
-      try {
-        appData.updatedAt = new Date().toISOString();
-        const jsonStr = JSON.stringify(appData, null, 2) + "\n";
-
-        // 1. Modo Editor Local (1-clic commit + push sin token)
-        if (localBridgeAvailable) {
-          const res = await fetch("/api/publish", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: jsonStr
-          });
-          const out = await res.json();
-          if (!res.ok || !out.ok) throw new Error(out.error || "Error en servidor local");
-          hasUnsavedPublish = false;
-          localStorage.setItem(DATA_KEY, JSON.stringify(appData));
-          updateSyncPill("live");
-          showToast("Publicado en GitHub (en vivo para todos)");
-          return;
-        }
-
-        // 2. Modo Web con Token configurado
-        if (syncCfg.token && syncCfg.owner && syncCfg.repo) {
-          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/data.json`;
-          const headers = {
-            "Authorization": `Bearer ${syncCfg.token}`,
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json"
-          };
-
-          let sha = undefined;
-          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch || "main")}`, { headers });
-          if (getRes.ok) {
-            const meta = await getRes.json();
-            sha = meta.sha;
-          } else if (getRes.status !== 404) {
-            throw new Error(`GitHub GET ${getRes.status}`);
-          }
-
-          const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
-          const putRes = await fetch(apiUrl, {
-            method: "PUT",
-            headers,
-            body: JSON.stringify({
-              message: `Update AnimeSMP roadmap (${new Date().toLocaleString("es-CL")})`,
-              content: contentB64,
-              branch: syncCfg.branch || "main",
-              ...(sha ? { sha } : {})
-            })
-          });
-
-          if (!putRes.ok) {
-            const err = await putRes.json().catch(() => ({}));
-            throw new Error(err.message || `GitHub PUT ${putRes.status}`);
-          }
-
-          hasUnsavedPublish = false;
-          localStorage.setItem(DATA_KEY, JSON.stringify(appData));
-          updateSyncPill("live");
-          showToast("Publicado en vivo en GitHub");
-          return;
-        }
-
-        // 3. Fallback sin token: copiar data.json y abrir editor web de GitHub
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(jsonStr).catch(() => {});
-        }
-        const editUrl = `https://github.com/${encodeURIComponent(syncCfg.owner || "Matyalexiss")}/${encodeURIComponent(syncCfg.repo || "animesmp-roadmap")}/edit/${encodeURIComponent(syncCfg.branch || "main")}/data.json`;
-        openModal(`
-          <h2>Publicar sin token (2 pasos)</h2>
-          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-            Tu <code>data.json</code> actualizado ya se copió al portapapeles.<br><br>
-            1. Abre el editor de GitHub con tu sesión iniciada.<br>
-            2. Presiona <strong>Ctrl+A</strong>, luego <strong>Ctrl+V</strong> y haz clic en <strong>Commit changes</strong>.<br><br>
-            <em>Tip: si abres <code>abrir_editor.bat</code> en tu PC, el botón "Publicar en vivo" hace el commit y push automático en 1 clic.</em>
-          </p>
-          <div class="modal-actions">
-            <button class="action-btn" onclick="closeModal()">Cerrar</button>
-            <a class="action-btn publish" href="${editUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Abrir editor en GitHub</a>
-          </div>
-        `);
-      } catch (err) {
-        showToast(`Error al publicar: ${err.message}`);
-      } finally {
-        btn.textContent = oldText;
-        btn.disabled = false;
-      }
+      eventSource.onerror = () => {
+        rtdbConnected = false;
+        updateSyncPill("local");
+      };
     }
 
     function itemMatches(item) {
@@ -1896,41 +1824,31 @@
       };
     };
 
-    function openSyncConfigModal(promptForToken = false) {
+    function openRealtimeModal() {
       openModal(`
-        <h2>Configurar Sincronización en Vivo (GitHub)</h2>
-        ${promptForToken ? `<p style="font-size:0.82rem;color:#fcd34d;margin-bottom:10px;">Para publicar cambios en vivo para todo el equipo, ingresa tu token de GitHub.</p>` : ""}
+        <h2>Tiempo Real (Firebase Realtime DB)</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+          Con una base gratis de Firebase, cualquiera que entre a la web puede marcar, agregar o editar tareas y <strong>todos lo ven al instante sin tokens ni GitHub</strong>:<br>
+          1. Entra a <a href="https://console.firebase.google.com/" target="_blank" rel="noopener" style="color:#a78bfa;">console.firebase.google.com</a> y crea un proyecto gratis.<br>
+          2. Ve a <strong>Compilación → Realtime Database → Crear base de datos</strong> y elige <strong>Modo de prueba</strong>.<br>
+          3. Copia la URL (ej. <code>https://tu-proyecto-default-rtdb.firebaseio.com</code>) y pégala abajo.
+        </p>
         <div class="form-group">
-          <label>Usuario / Organización de GitHub</label>
-          <input id="cfgOwner" value="${esc(syncCfg.owner)}" />
-        </div>
-        <div class="form-group">
-          <label>Nombre del repositorio</label>
-          <input id="cfgRepo" value="${esc(syncCfg.repo)}" />
-        </div>
-        <div class="form-group">
-          <label>Rama (branch)</label>
-          <input id="cfgBranch" value="${esc(syncCfg.branch)}" />
-        </div>
-        <div class="form-group">
-          <label>GitHub Fine-Grained Token (solo para editar/publicar)</label>
-          <input id="cfgToken" type="password" value="${esc(syncCfg.token)}" placeholder="github_pat_..." />
-          <div class="form-hint">Se guarda únicamente en el localStorage de este navegador (nunca se sube a GitHub). Permiso requerido: Contents (Read &amp; Write).</div>
+          <label>URL de Firebase Realtime Database</label>
+          <input id="rtdbInput" value="${esc(rtdbUrl)}" placeholder="https://animesmp-default-rtdb.firebaseio.com" />
+          <div class="form-hint">Tip: también puedes pasarla por enlace (<code>?db=URL</code>) o fijarla en <code>FIREBASE_DB_URL</code> en el repo para todo el equipo.</div>
         </div>
         <div class="modal-actions">
           <button class="action-btn" onclick="closeModal()">Cancelar</button>
-          <button class="action-btn primary" id="cfgSave">Guardar</button>
+          <button class="action-btn publish" id="rtdbSave">Conectar</button>
         </div>
       `);
-      document.getElementById("cfgSave").onclick = () => {
-        syncCfg.owner = document.getElementById("cfgOwner").value.trim();
-        syncCfg.repo = document.getElementById("cfgRepo").value.trim();
-        syncCfg.branch = document.getElementById("cfgBranch").value.trim() || "main";
-        syncCfg.token = document.getElementById("cfgToken").value.trim();
-        saveSyncConfig();
+      document.getElementById("rtdbSave").onclick = () => {
+        rtdbUrl = cleanRtdbUrl(document.getElementById("rtdbInput").value);
+        localStorage.setItem(RTDB_KEY, rtdbUrl);
         closeModal();
-        showToast("Configuración guardada");
-        fetchLiveData(true);
+        connectRealtime();
+        if (rtdbUrl) showToast("Conectando en tiempo real...");
       };
     }
 
@@ -1938,9 +1856,7 @@
     document.getElementById("addSectionBtn").onclick = () => openSectionModal("checklistSections", null);
     document.getElementById("addPhaseBtn").onclick = () => openSectionModal("phases", null);
     document.getElementById("addImplCardBtn").onclick = () => openImplCardModal(null);
-    document.getElementById("refreshBtn").onclick = () => fetchLiveData(false);
-    document.getElementById("publishBtn").onclick = () => publishToGitHub();
-    document.getElementById("syncConfigBtn").onclick = () => openSyncConfigModal(false);
+    document.getElementById("realtimeBtn").onclick = () => openRealtimeModal();
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2014,14 +1930,7 @@
     // Init
     renderAll();
     updateSyncPill("local");
-    probeLocalBridge().then(isLocal => {
-      if (!isLocal) fetchLiveData(true);
-    });
-    setInterval(() => {
-      if (syncCfg.autoRefresh && location.protocol !== "file:" && !localBridgeAvailable) {
-        fetchLiveData(true);
-      }
-    }, 60000);
+    connectRealtime();
   </script>
 </body>
 </html>
