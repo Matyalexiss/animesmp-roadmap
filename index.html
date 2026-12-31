@@ -1328,6 +1328,7 @@
     let appData = loadLocalData();
     let syncCfg = loadSyncConfig();
     let hasUnsavedPublish = false;
+    let localBridgeAvailable = false;
     let currentFilter = "all";
     let currentSearch = "";
 
@@ -1411,6 +1412,9 @@
       if (hasUnsavedPublish) {
         pill.classList.add("dirty");
         label.textContent = "Cambios sin publicar";
+      } else if (localBridgeAvailable) {
+        pill.classList.add("live");
+        label.textContent = "Editor Local (1-clic Git)";
       } else if (mode === "live") {
         pill.classList.add("live");
         label.textContent = `En vivo · ${syncCfg.owner}/${syncCfg.repo}`;
@@ -1452,57 +1456,106 @@
       if (!silent) showToast("No se pudo conectar con data.json remoto");
     }
 
+    async function probeLocalBridge() {
+      if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return false;
+      try {
+        const res = await fetch("/api/ping", { cache: "no-store" });
+        const data = await res.json();
+        if (res.ok && data && data.ok) {
+          localBridgeAvailable = true;
+          updateSyncPill("live");
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
     async function publishToGitHub() {
-      if (!syncCfg.token || !syncCfg.owner || !syncCfg.repo) {
-        openSyncConfigModal(true);
-        return;
-      }
       const btn = document.getElementById("publishBtn");
       const oldText = btn.textContent;
       btn.textContent = "Publicando...";
       btn.disabled = true;
 
       try {
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/data.json`;
-        const headers = {
-          "Authorization": `Bearer ${syncCfg.token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        };
-
-        let sha = undefined;
-        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch || "main")}`, { headers });
-        if (getRes.ok) {
-          const meta = await getRes.json();
-          sha = meta.sha;
-        } else if (getRes.status !== 404) {
-          throw new Error(`GitHub GET ${getRes.status}`);
-        }
-
         appData.updatedAt = new Date().toISOString();
         const jsonStr = JSON.stringify(appData, null, 2) + "\n";
-        const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
 
-        const putRes = await fetch(apiUrl, {
-          method: "PUT",
-          headers,
-          body: JSON.stringify({
-            message: `Update AnimeSMP roadmap (${new Date().toLocaleString("es-CL")})`,
-            content: contentB64,
-            branch: syncCfg.branch || "main",
-            ...(sha ? { sha } : {})
-          })
-        });
-
-        if (!putRes.ok) {
-          const err = await putRes.json().catch(() => ({}));
-          throw new Error(err.message || `GitHub PUT ${putRes.status}`);
+        // 1. Modo Editor Local (1-clic commit + push sin token)
+        if (localBridgeAvailable) {
+          const res = await fetch("/api/publish", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: jsonStr
+          });
+          const out = await res.json();
+          if (!res.ok || !out.ok) throw new Error(out.error || "Error en servidor local");
+          hasUnsavedPublish = false;
+          localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+          updateSyncPill("live");
+          showToast("Publicado en GitHub (en vivo para todos)");
+          return;
         }
 
-        hasUnsavedPublish = false;
-        localStorage.setItem(DATA_KEY, JSON.stringify(appData));
-        updateSyncPill("live");
-        showToast("Publicado en vivo en GitHub");
+        // 2. Modo Web con Token configurado
+        if (syncCfg.token && syncCfg.owner && syncCfg.repo) {
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(syncCfg.owner)}/${encodeURIComponent(syncCfg.repo)}/contents/data.json`;
+          const headers = {
+            "Authorization": `Bearer ${syncCfg.token}`,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          };
+
+          let sha = undefined;
+          const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(syncCfg.branch || "main")}`, { headers });
+          if (getRes.ok) {
+            const meta = await getRes.json();
+            sha = meta.sha;
+          } else if (getRes.status !== 404) {
+            throw new Error(`GitHub GET ${getRes.status}`);
+          }
+
+          const contentB64 = btoa(unescape(encodeURIComponent(jsonStr)));
+          const putRes = await fetch(apiUrl, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify({
+              message: `Update AnimeSMP roadmap (${new Date().toLocaleString("es-CL")})`,
+              content: contentB64,
+              branch: syncCfg.branch || "main",
+              ...(sha ? { sha } : {})
+            })
+          });
+
+          if (!putRes.ok) {
+            const err = await putRes.json().catch(() => ({}));
+            throw new Error(err.message || `GitHub PUT ${putRes.status}`);
+          }
+
+          hasUnsavedPublish = false;
+          localStorage.setItem(DATA_KEY, JSON.stringify(appData));
+          updateSyncPill("live");
+          showToast("Publicado en vivo en GitHub");
+          return;
+        }
+
+        // 3. Fallback sin token: copiar data.json y abrir editor web de GitHub
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(jsonStr).catch(() => {});
+        }
+        const editUrl = `https://github.com/${encodeURIComponent(syncCfg.owner || "Matyalexiss")}/${encodeURIComponent(syncCfg.repo || "animesmp-roadmap")}/edit/${encodeURIComponent(syncCfg.branch || "main")}/data.json`;
+        openModal(`
+          <h2>Publicar sin token (2 pasos)</h2>
+          <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
+            Tu <code>data.json</code> actualizado ya se copió al portapapeles.<br><br>
+            1. Abre el editor de GitHub con tu sesión iniciada.<br>
+            2. Presiona <strong>Ctrl+A</strong>, luego <strong>Ctrl+V</strong> y haz clic en <strong>Commit changes</strong>.<br><br>
+            <em>Tip: si abres <code>abrir_editor.bat</code> en tu PC, el botón "Publicar en vivo" hace el commit y push automático en 1 clic.</em>
+          </p>
+          <div class="modal-actions">
+            <button class="action-btn" onclick="closeModal()">Cerrar</button>
+            <a class="action-btn publish" href="${editUrl}" target="_blank" rel="noopener" style="text-decoration:none;">Abrir editor en GitHub</a>
+          </div>
+        `);
       } catch (err) {
         showToast(`Error al publicar: ${err.message}`);
       } finally {
@@ -1961,9 +2014,11 @@
     // Init
     renderAll();
     updateSyncPill("local");
-    fetchLiveData(true);
+    probeLocalBridge().then(isLocal => {
+      if (!isLocal) fetchLiveData(true);
+    });
     setInterval(() => {
-      if (syncCfg.autoRefresh && location.protocol !== "file:") {
+      if (syncCfg.autoRefresh && location.protocol !== "file:" && !localBridgeAvailable) {
         fetchLiveData(true);
       }
     }, 60000);
