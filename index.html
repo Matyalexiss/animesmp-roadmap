@@ -508,6 +508,7 @@
             <p>
               <span>Edición completa + sincronización en vivo</span>
               <span id="syncPill" class="sync-pill"><span class="sync-dot"></span><span id="syncLabel">Local</span></span>
+              <button type="button" id="dbLinkChip" class="sync-pill" style="cursor:pointer;color:#c4b5fd;border-color:rgba(139,92,246,0.35);" title="Clic para copiar enlace de conexión">DB: https://animesmp-4d7a6-default-rtdb.firebaseio.com/</button>
             </p>
           </div>
         </div>
@@ -600,7 +601,7 @@
   <div class="toast" id="toast"></div>
 
   <footer>
-    Auto-guardado local + Sync en tiempo real (Firebase RTDB) · AnimeSMP / JujutsuKit
+    Auto-guardado local + Sync en tiempo real · DB: <a href="https://animesmp-4d7a6-default-rtdb.firebaseio.com/" target="_blank" rel="noopener" style="color:#a78bfa;">https://animesmp-4d7a6-default-rtdb.firebaseio.com/</a>
   </footer>
 
   <script>
@@ -1366,7 +1367,7 @@
           return qp;
         }
         const saved = cleanRtdbUrl(localStorage.getItem(RTDB_KEY));
-        if (saved) return saved;
+        if (saved && saved.startsWith("http")) return saved;
       } catch {}
       return cleanRtdbUrl(FIREBASE_DB_URL);
     }
@@ -1857,6 +1858,13 @@
     document.getElementById("addPhaseBtn").onclick = () => openSectionModal("phases", null);
     document.getElementById("addImplCardBtn").onclick = () => openImplCardModal(null);
     document.getElementById("realtimeBtn").onclick = () => openRealtimeModal();
+    document.getElementById("dbLinkChip").onclick = async () => {
+      const url = (rtdbUrl || FIREBASE_DB_URL) + "/";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast("Enlace Firebase copiado al portapapeles");
+    };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
