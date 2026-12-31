@@ -514,10 +514,11 @@
         </div>
         <div class="global-progress-wrap">
           <div class="progress-meta">
-            <span>Progreso del Checklist</span>
+            <span>Progreso del Proyecto</span>
             <strong id="globalStats">0 / 0 (0%)</strong>
           </div>
           <div class="bar-track"><div class="bar-fill" id="globalBar"></div></div>
+          <div id="globalBreakdown" style="font-size:0.72rem;color:var(--muted);margin-top:5px;text-align:right;"></div>
         </div>
       </div>
 
@@ -1609,12 +1610,18 @@
     }
 
     function updateGlobalStats() {
-      const all = appData.checklistSections.flatMap(s => s.items);
-      const total = all.length;
-      const done = all.filter(i => i.done).length;
+      const checklistAll = appData.checklistSections.flatMap(s => s.items);
+      const checklistDone = checklistAll.filter(i => i.done).length;
+      const implCount = (appData.implementedCards || []).flatMap(c => c.items || []).length;
+      const done = implCount + checklistDone;
+      const total = implCount + checklistAll.length;
       const pct = total ? Math.round((done / total) * 100) : 0;
       document.getElementById("globalStats").textContent = `${done} / ${total} (${pct}%)`;
       document.getElementById("globalBar").style.width = `${pct}%`;
+      const breakdown = document.getElementById("globalBreakdown");
+      if (breakdown) {
+        breakdown.textContent = `${implCount} ya implementado + ${checklistDone}/${checklistAll.length} checklist`;
+      }
     }
 
     function renderAll() {
